@@ -770,7 +770,7 @@
             <button class="member-primary" id="memberSubmit" type="submit">登入</button>
           </form>
           <button class="member-link" id="memberForgot" type="button">忘記密碼</button>
-          <div class="member-note">第一位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態。</div>
+          <div class="member-note">前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人開通後才能使用。</div>
         </div>
 
         <div id="memberPending" hidden>
@@ -2782,7 +2782,7 @@
         function renderMembers() {
           var approverCount = members.filter(function (m) { return m.is_approver; }).length;
           $("memberAdminSummary").textContent =
-            "開通者 " + approverCount + "／3 位。只有開通者能開通／停用會員；只有擁有人能指定或移除另外兩位開通者。";
+            "擁有人／開通者 " + approverCount + "／3 位。前三位註冊者自動成為擁有人；擁有人能開通／停用會員。";
           if (!members.length) {
             $("memberList").innerHTML = "<p class=\"sub\">目前沒有會員資料。</p>";
             return;
