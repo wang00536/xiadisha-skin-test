@@ -1330,7 +1330,7 @@
             <button type="button" id="typeFull" aria-pressed="false"><b>全面測</b><span>依序拍三張：第1張正臉、第2張右邊側臉、第3張左邊側臉＋膚況問卷（側臉僅供參考，不另加權）</span></button>
           </div>
           <div class="photobox" id="photobox">
-            <p class="lightwarn" id="lightWarn" role="note">☀ 拍攝前提醒：請在<b>光線明亮的自然光／白光</b>下拍攝；室內請以<b>白光</b>檢測，<b>不可用暖色光源（黃光）</b>。系統會偵測光線，太暗或暖色光源將不可檢測，須換到白光處重拍。請使用 <b>1x 標準鏡頭</b>，<b>不可開啟廣角／超廣角模式</b>，偵測到廣角將不可拍攝。</p>
+            <p class="lightwarn" id="lightWarn" role="note">☀ 拍攝前提醒：請在<b>光線明亮的自然光／白光</b>下拍攝；室內請以<b>白光</b>檢測，<b>不可用暖色光源（黃光）</b>。系統會偵測光線，太暗或暖色光源將不可檢測，須換到白光處重拍。</p>
             <div class="livecam" id="liveCam" hidden>
               <p class="livecam-title" id="liveCamTitle">正臉拍攝</p>
               <div class="livecam-stage" id="liveCamStage">
@@ -1351,7 +1351,6 @@
                 <p class="livecam-hint" id="liveCamHint">請靠近鏡頭，讓臉部填滿虛線框</p>
               </div>
               <p class="livelight" id="liveLightStatus" role="status" aria-live="polite">正在偵測環境光線，請稍候…</p>
-              <p class="livelight" id="liveLensStatus" role="status" aria-live="polite">正在偵測鏡頭模式，請使用 1x 標準鏡頭，勿用廣角…</p>
               <div class="livecam-btns">
                 <button class="btn gold" id="btnCountdown" type="button">開始倒數拍攝（5 秒）</button>
                 <button class="btn cyber" id="btnSnapNow" type="button">立即拍攝</button>
@@ -3455,8 +3454,6 @@
         var stream = null, slot = "front", countTimer = null, counting = false, opening = false;
         /* 即時光源把關：預覽期間持續偵測，暖光/太暗/過曝鎖定拍攝，回到白光才解鎖 */
         var lightTimer = null, lightState = "checking", lightIssue = "", badStreak = 0, goodStreak = 0, camReadyFlag = false;
-        /* 廣角把關：標準鏡頭才可拍，廣角/超廣角鎖定；與暖光把關任一不過都鎖 */
-        var lensState = "checking", lensDetail = "", lensFixTried = false;
         var lightCanvas = document.createElement("canvas"); lightCanvas.width = 144; lightCanvas.height = 192;
         var SLOT_INFO = {
           front: { title:"正臉拍攝", label:"正臉", seq:1, hint:"第 1 張正臉：請靠近鏡頭，讓臉部填滿虛線框，眼睛與下巴對齊虛線後，按「開始倒數拍攝（5 秒）」", cx:150, rx:104 },
@@ -3486,76 +3483,8 @@
           if (issue === "bright") return "目前光線過曝，不可檢測，請避開強光直射，到白光、光線明亮柔和處。光線正常後會自動解鎖拍攝。";
           return "正在偵測環境光線，請稍候…";
         }
-        function assessLensSettings(settings, caps, label){
-          settings = settings || {}; caps = caps || {}; label = String(label || "");
-          var zoom = (typeof settings.zoom === "number") ? settings.zoom : null;
-          var focal = (typeof settings.focalLength === "number") ? settings.focalLength : null;
-          if (focal === null && caps.focalLength && typeof caps.focalLength === "object"){
-            /* capabilities 的 focalLength 範圍僅供參考，不單獨判定 */
-          }
-          var wide = false, known = false, why = "";
-          if (zoom !== null){ known = true; if (zoom < 0.95){ wide = true; why = "zoom " + zoom + "x"; } }
-          if (focal !== null){ known = true; if (focal > 0 && focal < 21){ wide = true; why = "焦距 " + focal + "mm"; } }
-          if (/ultra[\s-]?wide|super[\s-]?wide|超廣角|0\.5\s*x/i.test(label)){ known = true; wide = true; why = "超廣角鏡頭"; }
-          else if (/front|user|前鏡頭|前置/i.test(label) && zoom === null && focal === null){ /* 僅標籤不足以確認倍率 */ }
-          return { state: wide ? "wide" : (known ? "ok" : "unknown"), zoom: zoom, focalLength: focal, why: why };
-        }
-        window.__assessLensSettings = assessLensSettings;
-        function lensMessage(){
-          if (lensState === "wide") return "目前為廣角模式，不可檢測，請切回 1x 標準鏡頭。切回標準鏡頭後會自動解鎖拍攝。";
-          if (lensState === "unknown") return "此瀏覽器未提供鏡頭倍率資訊，無法自動確認廣角：請確認使用 1x 標準鏡頭、勿用廣角／超廣角，並讓臉部填滿虛線框。";
-          if (lensState === "ok") return "✓ 1x 標準鏡頭，可以拍攝" + (lensDetail ? "（" + lensDetail + "）" : "");
-          return "正在偵測鏡頭模式，請使用 1x 標準鏡頭，勿用廣角…";
-        }
-        function setLensState(state, detail){
-          var wasCounting = counting;
-          lensState = state; lensDetail = detail || "";
-          panel.dataset.lensState = state;
-          var box = $("liveLensStatus");
-          if (box){
-            box.className = "livelight" + (state === "ok" ? " ok" : state === "wide" ? " bad" : "");
-            box.textContent = (state === "wide" ? "⚠ " : "") + lensMessage();
-          }
-          if (state === "wide"){
-            if (wasCounting) cancelCountdown();
-            hint.textContent = "⚠ " + lensMessage();
-            errEl.textContent = lensMessage();
-          } else if (state === "ok" || state === "unknown"){
-            if (lightState === "ok"){ errEl.textContent = ""; if (!counting) hint.textContent = SLOT_INFO[slot].hint; }
-          }
-          syncShootButtons();
-        }
-        function sampleLens(){
-          if (!stream) return null;
-          var track = null;
-          try { track = stream.getVideoTracks()[0]; } catch(e){}
-          if (!track) return null;
-          var settings = {}, caps = {};
-          try { settings = track.getSettings ? track.getSettings() : {}; } catch(e){}
-          try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch(e){}
-          var r = assessLensSettings(settings, caps, track.label);
-          panel.dataset.lensZoom = (r.zoom === null ? "" : r.zoom);
-          panel.dataset.lensFocalLength = (r.focalLength === null ? "" : r.focalLength);
-          /* 輔助把關：畫面比例異常偏長時記錄（不單獨鎖定，避免誤擋正常手機） */
-          if (video.videoWidth && video.videoHeight) panel.dataset.lensAspect = (video.videoWidth / video.videoHeight).toFixed(3);
-          if (r.state === "wide" && !lensFixTried && track.applyConstraints && caps.zoom && caps.zoom.max >= 1){
-            lensFixTried = true;
-            try {
-              var ap = track.applyConstraints({ advanced: [{ zoom: 1 }] });
-              if (ap && ap.then) ap.then(function(){ setTimeout(sampleLens, 150); }).catch(function(){});
-            } catch(e){}
-          }
-          var detail = r.why || (r.zoom !== null ? r.zoom + "x" : (r.focalLength !== null ? r.focalLength + "mm" : ""));
-          if (r.state !== lensState || detail !== lensDetail) setLensState(r.state, detail);
-          return r;
-        }
-        function lensOkForShoot(){
-          var r = sampleLens();
-          if (r && r.state === "wide"){ setLensState("wide", r.why); return false; }
-          return lensState !== "wide" && lensState !== "checking";
-        }
         function syncShootButtons(){
-          var locked = !stream || !camReadyFlag || counting || lightState !== "ok" || lensState === "wide" || lensState === "checking";
+          var locked = !stream || !camReadyFlag || counting || lightState !== "ok";
           $("btnCountdown").disabled = locked;
           $("btnSnapNow").disabled = locked;
         }
@@ -3607,15 +3536,13 @@
         function startLightMonitor(){
           if (lightTimer) return;
           sampleLight(false);
-          lightTimer = setInterval(function(){ sampleLens(); sampleLight(false); }, 300);
+          lightTimer = setInterval(function(){ sampleLight(false); }, 300);
         }
         function stopLightMonitor(){
           if (lightTimer){ clearInterval(lightTimer); lightTimer = null; }
           badStreak = 0; goodStreak = 0; camReadyFlag = false;
           lightState = "checking"; lightIssue = "";
           panel.dataset.lightState = "checking"; panel.dataset.lightIssue = "";
-          lensState = "checking"; lensDetail = ""; lensFixTried = false;
-          panel.dataset.lensState = "checking";
         }
         function stopStream(){
           if (stream){ stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); stream = null; }
@@ -3677,12 +3604,11 @@
           opening = true;
           stopLightMonitor();
           setBtns("live");
-          setLensState("checking", "");
           setLightState("checking", "");
           syncShootButtons();
           hint.textContent = "相機開啟中，請允許使用前鏡頭…";
           navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 }, zoom: { ideal: 1 } },
+            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 } },
             audio: false
           }).then(function(st){
             opening = false;
@@ -3697,8 +3623,7 @@
             function camReady(){
               if (!video.videoWidth || !stream) return;
               camReadyFlag = true;
-              sampleLens();
-              if (lightState === "checking") hint.textContent = "正在偵測環境光線與鏡頭模式，白光＋1x 標準鏡頭才可拍攝…";
+              if (lightState === "checking") hint.textContent = "正在偵測環境光線，白光、光線明亮才可拍攝…";
               startLightMonitor();
               syncShootButtons();
             }
@@ -3715,7 +3640,6 @@
           });
         };
         function capture(){
-          if (stream && !lensOkForShoot()) return;
           if (stream && video.videoWidth){
             var lm = sampleLight(true);
             if (!lm || !lm.lightOk){
@@ -3766,7 +3690,6 @@
         $("btnCountdown").addEventListener("click", function(){
           if (isLandscapePhone()){ errEl.textContent = "請直握手機拍攝（直幅），臉部才能完整對齊虛線框。"; return; }
           if (!stream || counting) return;
-          if (!lensOkForShoot()) return;
           var lm0 = sampleLight(true);
           if (!lm0 || !lm0.lightOk){ if (lm0) setLightState("bad", lm0.lightIssue); return; }
           counting = true;
@@ -3792,7 +3715,6 @@
         });
         $("btnSnapNow").addEventListener("click", function(){
           if (isLandscapePhone()){ errEl.textContent = "請直握手機拍攝（直幅），臉部才能完整對齊虛線框。"; return; }
-          if (!lensOkForShoot()) return;
           var lm1 = sampleLight(true);
           if (!lm1 || !lm1.lightOk){ if (lm1) setLightState("bad", lm1.lightIssue); return; }
           cancelCountdown(); capture();
