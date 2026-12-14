@@ -1009,6 +1009,10 @@
             <button type="button" id="memberTabRegister" role="tab" aria-selected="false">註冊</button>
           </div>
           <form id="memberForm" novalidate>
+            <div id="memberNameWrap" hidden>
+              <label class="member-field" for="memberName">姓名（必填，供擁有人／小編查核）</label>
+              <input class="member-input" id="memberName" type="text" autocomplete="name" placeholder="請輸入姓名" maxlength="50" />
+            </div>
             <label class="member-field" for="memberEmail">Email</label>
             <input class="member-input" id="memberEmail" type="email" inputmode="email" autocomplete="email" placeholder="請輸入 Email" required />
             <label class="member-field" for="memberPassword">密碼</label>
@@ -1066,6 +1070,7 @@
         </div>
         <p class="sub" id="memberAdminSummary">正在讀取會員名單…</p>
         <div class="member-msg" id="memberAdminMsg" role="alert"></div>
+        <input type="search" id="memberSearch" placeholder="以姓名或郵箱搜尋查核會員…" autocomplete="off" style="width:100%;padding:11px 12px;border:1.5px solid var(--fieldline,#3a5a8a);border-radius:10px;background:var(--panel2,#0d2a52);color:inherit;font-size:16px;font-family:inherit;margin:8px 0 4px;" />
         <div id="memberList"></div>
       </div>
     </section>
@@ -1101,7 +1106,7 @@
           <div class="cardbot bob" aria-hidden="true"><svg class="botic" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#f0d992" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#38e1ff"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#123a6e" stroke="#f0d992" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#f0d992"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#f0d992"/><path d="M42 57 q8 6 16 0" stroke="#38e1ff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#0d2a52" stroke="#f0d992" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#38e1ff"/></svg></div>
           <div class="steps"><span class="cur">1 基本資料</span><span>2 拍照分析</span><span>3 膚況問卷</span><span>4 檢測報告</span></div>
           <h2 class="sec"><span class="no">01</span>基本資料與同意</h2>
-          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。出生年月只收年／月，用來計算年齡與同齡對照。</p>
+          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。出生年月只收年／月，用來計算年齡與同齡對照。郵箱為必填，隨報告儲存，供擁有人在後台查核；小編（審核人員）可在會員審核名單查核會員郵箱。</p>
           <div class="grid2">
             <div>
               <label class="f" for="fName">姓名 <span class="req">*</span></label>
@@ -1134,8 +1139,8 @@
               </div>
             </div>
             <div>
-              <label class="f" for="fEmail">郵箱（選填，寄報告備援用）</label>
-              <input type="email" id="fEmail" placeholder="例：name@example.com" autocomplete="email" inputmode="email" enterkeyhint="next" />
+              <label class="f" for="fEmail">郵箱 <span class="req">*</span>（必填，擁有人查核用）</label>
+              <input type="email" id="fEmail" placeholder="例：name@example.com" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-required="true" />
             </div>
             <div>
               <label class="f" for="fCity">居住地區（臺灣） <span class="req">*</span></label>
@@ -1358,8 +1363,8 @@
       <section class="view" id="viewAdmin" hidden>
         <div class="card hud">
           <div class="cardbot bob" aria-hidden="true"><svg class="botic" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#f0d992" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#38e1ff"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#123a6e" stroke="#f0d992" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#f0d992"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#f0d992"/><path d="M42 57 q8 6 16 0" stroke="#38e1ff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#0d2a52" stroke="#f0d992" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#38e1ff"/></svg></div>
-          <h2 class="sec"><span class="no">A1</span>客戶檔案・報告總覽</h2>
-          <p class="sub">顧客在本裝置完成的每一份檢測，都會彙整到這裡的客戶檔案（只留在這台裝置的瀏覽器，不跨裝置回傳）。用上方搜尋找人、看單份完整報告，或把全部報告匯出成 CSV 保存建檔。</p>
+          <h2 class="sec"><span class="no">A1</span>客戶檔案・報告總覽 <span id="adminRoleBadge" class="chip" hidden>小編唯讀</span></h2>
+          <p class="sub">顧客在本裝置完成的每一份檢測，都會彙整到這裡的客戶檔案（只留在這台裝置的瀏覽器，不跨裝置回傳）。可用姓名、手機或郵箱搜尋查核、看單份完整報告；基本資料與檢測報告可下載 Word／Excel／CSV，按下載當下即時讀取最新資料產生，隨時更新。</p>
           <div class="stats">
             <div class="stat"><div class="v" id="stTotal">0</div><div class="k">累計報告</div></div>
             <div class="stat"><div class="v" id="stToday">0</div><div class="k">今日報告</div></div>
@@ -1367,7 +1372,7 @@
             <div class="stat"><div class="v" id="stLow" style="font-size:19px; padding-top:7px;">–</div><div class="k">最常見困擾</div></div>
           </div>
           <div class="toolbar">
-            <input type="text" id="qSearch" placeholder="搜尋姓名或手機…" />
+            <input type="text" id="qSearch" placeholder="搜尋姓名、手機或郵箱…" inputmode="search" />
             <select id="qBand">
               <option value="">全部分數</option>
               <option value="85">85 分以上・狀態良好</option>
@@ -1375,7 +1380,9 @@
               <option value="55">55–69 分・需留意</option>
               <option value="0">54 分以下・需加強</option>
             </select>
-            <button class="btn gold" id="btnCsv">匯出全部報告 CSV</button>
+            <button class="btn gold" id="btnWordAll" type="button">下載全部 Word</button>
+            <button class="btn gold" id="btnExcelAll" type="button">下載全部 Excel</button>
+            <button class="btn" id="btnCsv" type="button">匯出全部報告 CSV</button>
           </div>
           <div id="repList"></div>
           <div class="empty" id="repEmpty"><div class="emptybot" aria-hidden="true"><svg class="botic lg bob" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#38e1ff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#f0d992"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#c39a4a"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#c39a4a"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#0d2a52" stroke="#38e1ff" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#38e1ff"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#38e1ff"/><path d="M42 57 q8 6 16 0" stroke="#f0d992" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#123a6e" stroke="#38e1ff" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#f0d992"/></svg></div><span id="repEmptyText">尚無任何報告。<br />顧客在「顧客檢測」完成一份檢測後，報告會即時出現在這裡。</span></div>
@@ -1411,6 +1418,8 @@
     <dialog id="dlg">
       <div id="dlgBody"></div>
       <div class="btnrow">
+        <button class="btn cyber" id="dlgWord" type="button">下載這份 Word</button>
+        <button class="btn cyber" id="dlgExcel" type="button">下載這份 Excel</button>
         <button class="btn" id="dlgDel">刪除這份報告</button>
         <button class="btn gold" id="dlgClose">關閉</button>
       </div>
@@ -1523,22 +1532,32 @@
       function gradeOf(s){ return s >= 85 ? "整體狀態良好" : s >= 70 ? "整體大致穩定" : s >= 55 ? "需要多加留意" : "建議加強保養"; }
 
       /* ---------------- 分頁切換 ---------------- */
-      /* 後台只限擁有人：預設關閉，登入後由會員閘門依 profile.is_owner 開啟。
+      /* 後台權限（2026-12-14 更正）：擁有人可看可改；小編（審核人員）可進後台
+         唯讀查看客戶基本資料與檢測報告、可下載 Word/Excel/CSV，但不能刪除或更改。
          一般已開通會員看不到後台入口，程式呼叫切換也會被擋下導回檢測。 */
       window.__skinIsOwner = false;
-      function canAccessAdmin(){ return window.__skinIsOwner === true; }
+      window.__skinIsReviewer = false;
+      function canAccessAdmin(){ return window.__skinIsOwner === true || window.__skinIsReviewer === true; }
+      function canEditAdmin(){ return window.__skinIsOwner === true; }
+      window.__skinCanEditAdmin = canEditAdmin;
       function applyAdminAccess(){
-        var owner = canAccessAdmin();
-        $("tabAdmin").hidden = !owner;
-        if (!owner){
+        var access = canAccessAdmin();
+        var readonly = access && !canEditAdmin();
+        $("tabAdmin").hidden = !access;
+        $("tabAdmin").textContent = readonly ? "客戶檔案・報告總覽（小編唯讀）" : "客戶檔案・報告總覽";
+        var badge = $("adminRoleBadge"); if (badge) badge.hidden = !readonly;
+        var del = $("dlgDel");
+        if (del){ del.hidden = readonly; del.disabled = readonly; del.title = readonly ? "小編唯讀，不能刪除報告" : ""; }
+        var delOwn = $("btnDeleteReport");
+        if (delOwn){ delOwn.hidden = readonly; delOwn.disabled = readonly; }
+        if (!access){
           $("viewAdmin").classList.remove("on");
           $("viewAdmin").hidden = true;
           $("viewCust").classList.add("on");
           $("tabCust").setAttribute("aria-selected", "true");
           $("tabAdmin").setAttribute("aria-selected", "false");
           var ma = $("memberAdmin"); if (ma) ma.hidden = true;
-          /* 小編（審核人員）可開會員審核，但不能進後台看客戶報告 */
-          var mao = $("memberAdminOpen"); if (mao) mao.hidden = !window.__skinIsReviewer;
+          var mao = $("memberAdminOpen"); if (mao) mao.hidden = true;
           /* 隱私隔離：清除後台列表/詳情殘留，避免同裝置下一位會員看到他人資料。 */
           ["repList", "dlgBody", "getDlgBody", "memberList"].forEach(function(id){
             var el = $(id); if (el) el.innerHTML = "";
@@ -1553,12 +1572,13 @@
             else if (d) d.removeAttribute("open");
           });
         }
-        return owner;
+        return access;
       }
-      window.__applySkinAdminAccess = function(isOwner){
+      window.__applySkinAdminAccess = function(isOwner, isReviewer){
         window.__skinIsOwner = !!isOwner;
+        window.__skinIsReviewer = !!isReviewer && !isOwner;
         applyAdminAccess();
-        if (!window.__skinIsOwner) switchView(false);
+        if (!canAccessAdmin()) switchView(false);
       };
       function setBubble(t){ var b = $("botBubble"); if (b) b.textContent = t; }
       function switchView(admin){
@@ -1569,7 +1589,7 @@
         $("tabCust").setAttribute("aria-selected", String(!admin));
         $("tabAdmin").setAttribute("aria-selected", String(admin));
         if (admin) renderAdmin();
-        setBubble(admin ? "這裡是門店後台，所有報告都在我這裡彙整好了" : "嗨！我是小夏，跟著我一步步完成皮膚檢測");
+        setBubble(admin ? (canEditAdmin() ? "這裡是門店後台，所有報告都在我這裡彙整好了" : "小編唯讀模式：可查看與下載報告，不能刪除或更改") : "嗨！我是小夏，跟著我一步步完成皮膚檢測");
         window.scrollTo({ top:0, behavior:"smooth" });
       }
       $("tabCust").addEventListener("click", function(){ switchView(false); });
@@ -1600,7 +1620,7 @@
         need($("fBirthYear"), !!$("fBirthYear").value, "出生年");
         need($("fBirthMonth"), !!$("fBirthMonth").value, "出生月");
         var emailVal = $("fEmail").value.trim();
-        need($("fEmail"), !emailVal || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal), "郵箱格式（選填，填了請填正確）");
+        need($("fEmail"), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal), "郵箱（必填，請填正確格式，例：name@example.com）");
         need($("fAge"), !!$("fAge").value, "年齡層");
         need($("fGender"), !!$("fGender").value, "性別");
         need($("fCity"), !!$("fCity").value, "居住地區");
@@ -1610,6 +1630,7 @@
           $("err1").textContent = "還差這幾項才能往下： " + missing.join("、") + "。缺的欄位已用紅框標示，補好後再按一次「下一步」。";
           if (scroll && firstEl && firstEl.scrollIntoView){
             firstEl.scrollIntoView({ behavior:"smooth", block:"center" });
+            if (firstEl.focus) setTimeout(function(){ try { firstEl.focus({ preventScroll:true }); } catch (e) { firstEl.focus(); } }, 350);
           }
           return false;
         }
@@ -1626,7 +1647,7 @@
       function step1Complete(){
         var em = $("fEmail").value.trim();
         return !!($("fName").value.trim() && $("fPhone").value.replace(/[^0-9]/g, "").length >= 8 &&
-          $("fBirthYear").value && $("fBirthMonth").value && (!em || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) &&
+          $("fBirthYear").value && $("fBirthMonth").value && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) &&
           $("fAge").value && $("fGender").value && $("fCity").value && $("fConsent").checked);
       }
       [["fName","input"],["fPhone","input"],["fBirthYear","change"],["fBirthMonth","change"],["fEmail","input"],["fAge","change"],["fGender","change"],["fCity","change"]].forEach(function(pair){
@@ -2240,7 +2261,7 @@
         if (typeof dlg.close === "function") { dlg.close(); } else { dlg.removeAttribute("open"); }
       });
       $("dlgDel").addEventListener("click", function(){
-        if (!canAccessAdmin()){ applyAdminAccess(); return; }
+        if (!canEditAdmin()){ applyAdminAccess(); return; } /* 小編唯讀：不能刪除報告 */
         if (!dlgReportId) return;
         reports = reports.filter(function(r){ return r.id !== dlgReportId; });
         dlgReportId = null;
@@ -2783,14 +2804,23 @@
             (r.photo ? '<img class="thumb" src="' + r.photo + '" alt="' + esc(r.name) + ' 的檢測照片" />' : "") +
             '<div class="who"><b>' + esc(r.name) + "</b><div>" + fmtTime(r.time) + "・" + ageYearsOf(r) + " 歲・" +
             esc(r.gender) + "・" + esc(r.city) + "・" + esc(r.store) + "・" +
-            (r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）") + (r.testType === "quick" ? "・照片判讀" : r.usedPhoto ? "・含照片分析" : "・僅問卷") + "</div></div>" +
+            (r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）") + (r.testType === "quick" ? "・照片判讀" : r.usedPhoto ? "・含照片分析" : "・僅問卷") +
+            "<br />手機：" + esc(r.phone || "（未填）") + "・郵箱：" + esc(r.email || "（未填）") + "</div></div>" +
             '<div class="osc">' + r.overall + '<span style="font-size:12px;"> 分</span></div>' +
             '<button class="btn" data-view="' + r.id + '">看完整報告</button>' +
+            '<button class="btn" data-word="' + r.id + '">Word</button>' +
+            '<button class="btn" data-excel="' + r.id + '">Excel</button>' +
             '<div class="mini">最需留意：' + worst.map(function (w) { return ALLMAP[w].name + " " + r.scores[w]; }).join("、") +
             "<br />" + mini + "<br />推薦：" + r.recos.join("、") + "</div></div>";
         }).join("");
         Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (btn) {
           btn.addEventListener("click", function () { openDlg(btn.getAttribute("data-view")); });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-word]"), function (btn) {
+          btn.addEventListener("click", function () { downloadReports("word", btn.getAttribute("data-word"), btn); });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-excel]"), function (btn) {
+          btn.addEventListener("click", function () { downloadReports("excel", btn.getAttribute("data-excel"), btn); });
         });
       }
       function openDlg(id) {
@@ -2817,6 +2847,15 @@
           " 分・現有八項 " + (rep.existingOverall != null ? rep.existingOverall : "–") + " 分" +
           (rep.usedPhoto ? "・含照片輔助分析" : "・僅問卷評分") + "</p>" +
           (rep.photo ? '<img src="' + rep.photo + '" alt="檢測照片" style="width:130px;border-radius:10px;display:block;margin-bottom:8px;" />' : "") +
+          "<h3 style='margin:16px 0 6px;font-size:15px;'>檢測人員基本資料</h3>" +
+          "<table style='width:100%;border-collapse:collapse;font-size:14px;line-height:1.7;'>" +
+          [["姓名", rep.name], ["性別", rep.gender], ["出生年月", rep.birthYear ? rep.birthYear + "/" + rep.birthMonth : ""],
+           ["年齡", ageYearsOf(rep) + " 歲（" + (rep.age || "") + "）"], ["手機", rep.phone || "（未填）"],
+           ["郵箱", rep.email || "（未填）"], ["居住地區", rep.city], ["檢測門店／通路", rep.store],
+           ["檢測日期", fmtTime(rep.time)], ["測型", rep.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）"],
+           ["綜合分", rep.overall + " 分（" + gradeOf(rep.overall) + "）"]]
+            .map(function (kv) { return "<tr><td style='width:110px;padding:4px 8px;border:1px solid rgba(140,180,230,.35);font-weight:700;'>" + kv[0] + "</td><td style='padding:4px 8px;border:1px solid rgba(140,180,230,.35);overflow-wrap:anywhere;'>" + esc(kv[1]) + "</td></tr>"; }).join("") +
+          "</table>" +
           rows(DEVICE_IDS, "儀器八項（AI 估算）") + rows(EXISTING_IDS, "現有八項") +
           "<h3 style='margin:18px 0 6px;font-size:16px;'>推薦產品</h3>" +
           "<p style='margin:0;font-size:14.5px;line-height:1.9;'>" +
@@ -2861,7 +2900,150 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       }, true);
-      $("dlgDel").addEventListener("click", function () { if (!canAccessAdmin()) { applyAdminAccess(); return; } setTimeout(persistReports, 0); });
+
+      /* ---------- Word／Excel 下載（基本資料＋檢測報告，按下當下即時產生） ---------- */
+      function freshReports() {
+        /* 即時讀取：合併本頁最新資料與本機儲存（其他分頁剛完成的報告也納入），以 id 去重 */
+        var byId = {};
+        reports.forEach(function (r) { byId[r.id] = r; });
+        try {
+          var raw = localStorage.getItem(REPORTS_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(arr)) arr.forEach(function (r) {
+            if (r && r.id && !byId[r.id]) { r.time = new Date(r.time); byId[r.id] = r; }
+          });
+        } catch (e) {}
+        return Object.keys(byId).map(function (k) { return byId[k]; })
+          .sort(function (a, b) { return new Date(b.time) - new Date(a.time); });
+      }
+      function focusTop3(r) {
+        return ALL_DIMS.map(function (d) { return d.id; })
+          .filter(function (id) { return r.scores && r.scores[id] != null; })
+          .sort(function (a, b) { return r.scores[a] - r.scores[b]; }).slice(0, 3)
+          .map(function (id) { return ALLMAP[id].name + " " + r.scores[id] + " 分"; }).join("、");
+      }
+      function recoNames(r) {
+        return (r.recos || []).map(function (c) {
+          var pr = PRODUCTS[c]; return pr ? c + " " + pr.name + "（" + pr.spec + "）" : c;
+        }).join("；");
+      }
+      function exportHead() {
+        return ["報告編號", "檢測日期", "姓名", "性別", "出生年月", "年齡", "年齡層", "手機", "郵箱",
+          "居住地區", "檢測門店／通路", "測型", "綜合分", "儀器八項平均", "現有八項平均"]
+          .concat(ALL_DIMS.map(function (d) { return d.name; }))
+          .concat(["護膚重點 TOP3", "推薦產品", "含照片分析", "備註"]);
+      }
+      function exportRow(r) {
+        var row = [r.id, fmtTime(r.time), r.name || "", r.gender || "",
+          r.birthYear ? r.birthYear + "/" + r.birthMonth : "", ageYearsOf(r), r.age || "",
+          r.phone || "", r.email || "", r.city || "", r.store || "",
+          r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷，照片判讀）",
+          r.overall, r.deviceOverall != null ? r.deviceOverall : "",
+          r.existingOverall != null ? r.existingOverall : ""];
+        ALL_DIMS.forEach(function (d) { row.push(r.scores && r.scores[d.id] != null ? r.scores[d.id] : ""); });
+        row.push(focusTop3(r), recoNames(r), r.usedPhoto ? "是" : "否",
+          "本報告為 AI 估算參考，非醫療診斷；不含價格。");
+        return row;
+      }
+      function saveExportFile(blob, filename) {
+        var file = null;
+        try { file = new File([blob], filename, { type: blob.type }); } catch (e) {}
+        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+        if (isMobile && file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          navigator.share({ files: [file], title: filename }).catch(function () { anchorDownload(blob, filename); });
+          return;
+        }
+        anchorDownload(blob, filename);
+      }
+      function anchorDownload(blob, filename) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+      function buildWordHtml(list) {
+        var now = fmtTime(new Date());
+        var body = list.map(function (r) {
+          var basic = [["姓名", r.name], ["性別", r.gender],
+            ["出生年月", r.birthYear ? r.birthYear + "/" + r.birthMonth : ""],
+            ["年齡", ageYearsOf(r) + " 歲（" + (r.age || "") + "）"],
+            ["手機", r.phone || "（未填）"], ["郵箱", r.email || "（未填）"],
+            ["居住地區", r.city], ["檢測門店／通路", r.store],
+            ["檢測日期", fmtTime(r.time)],
+            ["測型", r.testType === "full" ? "全面測（正臉＋左右臉＋問卷）" : "快速測（正臉・免問卷，照片判讀）"],
+            ["綜合分", r.overall + " 分（" + gradeOf(r.overall) + "）"],
+            ["儀器八項平均", (r.deviceOverall != null ? r.deviceOverall : "–") + " 分"],
+            ["現有八項平均", (r.existingOverall != null ? r.existingOverall : "–") + " 分"]]
+            .map(function (kv) { return "<tr><th>" + kv[0] + "</th><td>" + esc(kv[1]) + "</td></tr>"; }).join("");
+          var scores = ALL_DIMS.map(function (d) {
+            var v = r.scores && r.scores[d.id] != null ? r.scores[d.id] : "–";
+            return "<tr><td>" + d.name + (d.track === "device" ? "（AI 估算）" : "") + "</td><td>" + v + " 分</td><td>" +
+              (v === "–" ? "" : d.levels[levelIdx(v)]) + "</td></tr>";
+          }).join("");
+          return "<div class='rep'><h2>" + esc(r.name) + " 的檢測報告</h2>" +
+            "<p>報告編號：" + esc(r.id) + "　檢測日期：" + fmtTime(r.time) + "</p>" +
+            "<h3>檢測人員基本資料</h3><table>" + basic + "</table>" +
+            "<h3>雙軌 12 項分數</h3><table><tr><th>項目</th><th>分數</th><th>等級</th></tr>" + scores + "</table>" +
+            "<h3>護膚重點 TOP3</h3><p>" + esc(focusTop3(r)) + "</p>" +
+            "<h3>推薦產品</h3><p>" + esc(recoNames(r)) + "</p>" +
+            "<p class='note'>本報告為 AI 估算參考，僅供保養參考，非醫療診斷；不含價格。</p></div>";
+        }).join("");
+        return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>" +
+          "<head><meta charset='utf-8'><title>夏蒂紗 AI 皮膚檢測報告</title><style>" +
+          "body{font-family:'Microsoft JhengHei','PingFang TC',sans-serif;color:#222;line-height:1.7;}" +
+          "h1{color:#0d2a52;} h2{color:#0d2a52;border-bottom:2px solid #c39a4a;padding-bottom:4px;}" +
+          "table{border-collapse:collapse;width:100%;margin:8px 0 16px;}" +
+          "th,td{border:1px solid #b9c6d8;padding:6px 10px;text-align:left;font-size:14px;}" +
+          "th{background:#eef3fa;width:150px;} .rep{page-break-after:always;} .note{color:#666;font-size:13px;}" +
+          "</style></head><body><h1>夏蒂紗 AI 皮膚檢測報告</h1>" +
+          "<p>匯出時間：" + now + "　共 " + list.length + " 份（按下載當下即時讀取最新資料）</p>" +
+          body + "</body></html>";
+      }
+      function buildExcelHtml(list) {
+        var head = exportHead();
+        var rows = list.map(function (r) {
+          return "<tr>" + exportRow(r).map(function (c) {
+            return "<td style='mso-number-format:\"\\@\";'>" + esc(c) + "</td>";
+          }).join("") + "</tr>";
+        }).join("");
+        return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel'>" +
+          "<head><meta charset='utf-8'><title>夏蒂紗皮膚檢測彙整</title><style>" +
+          "table{border-collapse:collapse;} th,td{border:1px solid #b9c6d8;padding:6px 10px;font-family:'Microsoft JhengHei','PingFang TC',sans-serif;font-size:14px;}" +
+          "th{background:#0d2a52;color:#fff;}</style></head><body>" +
+          "<p>夏蒂紗 AI 皮膚檢測彙整（匯出時間：" + fmtTime(new Date()) + "，共 " + list.length +
+          " 份；本報告為 AI 估算參考，非醫療診斷；不含價格）</p><table><tr>" +
+          head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr>" + rows +
+          "</table></body></html>";
+      }
+      function downloadReports(kind, singleId, btn) {
+        if (!canAccessAdmin()) { applyAdminAccess(); return; }
+        var all = freshReports();
+        var list = singleId ? all.filter(function (r) { return r.id === singleId; }) : all;
+        if (!list.length) {
+          if (btn) { var old = btn.textContent; btn.textContent = "尚無報告可下載"; setTimeout(function () { btn.textContent = old; }, 1800); }
+          return;
+        }
+        var stamp = fmtTime(new Date()).replace(/[\/ :]/g, "");
+        var who = singleId ? "_" + String(list[0].name || "").replace(/[\\/:*?"<>|]/g, "") : "_全部" + list.length + "份";
+        if (kind === "word") {
+          saveExportFile(new Blob(["\ufeff" + buildWordHtml(list)], { type: "application/msword;charset=utf-8" }),
+            "夏蒂紗皮膚檢測報告" + who + "_" + stamp + ".doc");
+        } else {
+          saveExportFile(new Blob(["\ufeff" + buildExcelHtml(list)], { type: "application/vnd.ms-excel;charset=utf-8" }),
+            "夏蒂紗皮膚檢測彙整" + who + "_" + stamp + ".xls");
+        }
+      }
+      window.__downloadReports = downloadReports;
+      $("btnWordAll").addEventListener("click", function () { downloadReports("word", null, this); });
+      $("btnExcelAll").addEventListener("click", function () { downloadReports("excel", null, this); });
+      $("dlgWord").addEventListener("click", function () { if (dlgReportId) downloadReports("word", dlgReportId, this); });
+      $("dlgExcel").addEventListener("click", function () { if (dlgReportId) downloadReports("excel", dlgReportId, this); });
+      /* 搜尋／篩選改綁雙軌版 renderAdmin（含郵箱搜尋；舊監聽先跑、新版後跑覆蓋結果） */
+      $("qSearch").addEventListener("input", renderAdmin);
+      $("qBand").addEventListener("change", renderAdmin);
+
+      $("dlgDel").addEventListener("click", function () { if (!canEditAdmin()) { applyAdminAccess(); return; } setTimeout(persistReports, 0); });
 
       /* ---------- 獲取報告／刪除本份 ---------- */
       $("btnGetReport").addEventListener("click", function () {
@@ -2885,6 +3067,7 @@
       $("getDlgDownload").addEventListener("click", function () { $("btnDownload").click(); });
       $("getDlgCopy").addEventListener("click", function () { $("btnCopy").click(); });
       $("btnDeleteReport").addEventListener("click", function () {
+        if (window.__skinIsReviewer && !canEditAdmin()) return; /* 小編唯讀：不能刪除報告 */
         if (!currentReport) return;
         if (!window.confirm("確定刪除這份報告嗎？刪除後本機歷史對比也會少這一筆，無法復原。")) return;
         reports = reports.filter(function (r) { return r.id !== currentReport.id; });
@@ -5919,7 +6102,7 @@ var qrcode = function() {
         function roleLabel(p) {
           if (!p) return "";
           if (p.is_owner) return "擁有人";
-          if (p.is_reviewer) return "小編（審核人員）";
+          if (p.is_reviewer) return "小編（審核人員・唯讀）";
           if (p.is_approver) return "開通者";
           return p.approved ? "已開通會員" : "待開通";
         }
@@ -5930,14 +6113,14 @@ var qrcode = function() {
           $("memberGate").hidden = true;
           document.body.classList.remove("auth-locked");
           $("memberBar").hidden = false;
-          $("memberWho").textContent = profile.email + "（" + roleLabel(profile) + "）";
-          /* 擁有人：會員管理；小編（審核人員）：只開會員審核，不能進後台看客戶報告 */
+          $("memberWho").textContent = (profile.name ? profile.name + "・" : "") + profile.email + "（" + roleLabel(profile) + "）";
+          /* 擁有人：會員管理＋後台可改；小編（審核人員）：會員審核＋後台唯讀看報告 */
           window.__skinIsReviewer = !!profile.is_reviewer && !profile.is_owner;
           $("memberAdminOpen").hidden = !canReviewMembers();
           $("memberAdminOpen").textContent = profile.is_owner ? "會員管理" : "會員審核";
           $("memberAdminTitle").textContent = profile.is_owner ? "會員管理" : "會員審核";
           if (!canReviewMembers()) $("memberAdmin").hidden = true;
-          if (window.__applySkinAdminAccess) window.__applySkinAdminAccess(!!profile.is_owner);
+          if (window.__applySkinAdminAccess) window.__applySkinAdminAccess(!!profile.is_owner, !!profile.is_reviewer);
           setMsg("");
           window.scrollTo(0, 0);
         }
@@ -6034,8 +6217,12 @@ var qrcode = function() {
           return rpc("get_my_skin_member_profile", {}).then(function (rows) {
             if (!rows || !rows.length) throw new Error("找不到會員資料，請聯絡開通者。");
             profile = rows[0];
-            /* 遷移 SQL 執行前 is_reviewer 欄位不存在，容錯為 false，不影響登入 */
+            /* 遷移 SQL 執行前 is_reviewer／name 欄位不存在，容錯不影響登入；
+               姓名先取 profile.name，缺漏時取註冊存入的 user metadata */
             profile.is_reviewer = !!profile.is_reviewer;
+            if (!profile.name && session && session.user && session.user.user_metadata) {
+              profile.name = session.user.user_metadata.name || session.user.user_metadata.full_name || "";
+            }
             return profile;
           }).catch(function (err) {
             if (!retried && err.status === 401 && session && session.refresh_token) {
@@ -6145,6 +6332,7 @@ var qrcode = function() {
           $("memberSubmit").textContent = mode === "login" ? "登入" : "註冊";
           $("memberPassword").autocomplete = mode === "login" ? "current-password" : "new-password";
           $("memberForgot").hidden = mode !== "login";
+          if ($("memberNameWrap")) $("memberNameWrap").hidden = mode !== "register";
           setMsg("");
         }
         function setBusy(next) {
@@ -6169,12 +6357,20 @@ var qrcode = function() {
           if (busy || !configured()) return;
           var email = $("memberEmail").value.trim().toLowerCase();
           var password = $("memberPassword").value;
+          var memberName = $("memberName") ? $("memberName").value.trim() : "";
+          if (mode === "register" && !memberName) {
+            setMsg("請輸入姓名（必填，供擁有人／小編查核）。", "error");
+            if ($("memberName")) $("memberName").focus();
+            return;
+          }
           var invalid = validEmailPassword(email, password);
           if (invalid) { setMsg(invalid, "error"); return; }
           setBusy(true);
           setMsg(mode === "login" ? "正在登入…" : "正在註冊…");
           var path = mode === "login" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup";
-          request(path, { body: { email: email, password: password } }).then(function (data) {
+          request(path, { body: mode === "register"
+            ? { email: email, password: password, data: { name: memberName, full_name: memberName } }
+            : { email: email, password: password } }).then(function (data) {
             var next = normalizeSession(data);
             if (!next) {
               setMode("login");
@@ -6303,18 +6499,36 @@ var qrcode = function() {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
           });
         }
+        var NAME_OVERRIDE_KEY = "xiadisha.skin.memberNames.v1";
+        function memberNameOverrides() {
+          try { return JSON.parse(localStorage.getItem(NAME_OVERRIDE_KEY) || "{}") || {}; } catch (e) { return {}; }
+        }
+        function displayMemberName(m) {
+          var ov = memberNameOverrides();
+          return m.name || ov[m.id] ||
+            (profile && m.id === profile.id ? profile.name : "") || "";
+        }
         function renderMembers() {
           if (!canReviewMembers()) { $("memberAdmin").hidden = true; return; }
           var ownerCount = members.filter(function (m) { return m.is_owner; }).length;
           var reviewerCount = members.filter(function (m) { return m.is_reviewer; }).length;
           $("memberAdminSummary").textContent = profile.is_owner
-            ? "擁有人 " + ownerCount + "／3 位・小編（審核人員）" + reviewerCount + "／2 位。小編（審核人員）只能開通／停用會員，不能進後台看客戶報告；由擁有人指定或取消小編授權。"
-            : "小編（審核人員）" + reviewerCount + "／2 位。你只能開通／停用會員，不能進後台看客戶報告。";
+            ? "擁有人 " + ownerCount + "／3 位・小編（審核人員）" + reviewerCount + "／2 位。小編（審核人員）可開通／停用會員，並可進後台唯讀查看客戶報告與下載，不能刪除或更改；由擁有人指定或取消小編授權。"
+            : "小編（審核人員）" + reviewerCount + "／2 位。你可以開通／停用會員，並可進後台唯讀查看客戶報告與下載（小編唯讀），不能刪除報告或更改授權。";
           if (!members.length) {
             $("memberList").innerHTML = "<p class=\"sub\">目前沒有會員資料。</p>";
             return;
           }
-          $("memberList").innerHTML = members.map(function (m) {
+          var mq = (($("memberSearch") && $("memberSearch").value) || "").trim().toLowerCase();
+          var shown = mq ? members.filter(function (m) {
+            return String(m.email || "").toLowerCase().indexOf(mq) !== -1 ||
+              displayMemberName(m).toLowerCase().indexOf(mq) !== -1;
+          }) : members;
+          if (!shown.length) {
+            $("memberList").innerHTML = "<p class=\"sub\">沒有符合此姓名／郵箱的會員，請換關鍵字再查。</p>";
+            return;
+          }
+          $("memberList").innerHTML = shown.map(function (m) {
             var actions = "";
             if (!m.is_owner && m.id !== profile.id) {
               var blockDisable = m.approved && (m.is_approver || m.is_reviewer);
@@ -6331,9 +6545,14 @@ var qrcode = function() {
                 (reviewerFull ? " title=\"小編（審核人員）已滿 2 位\"" : (!m.approved && !m.is_reviewer ? " title=\"請先開通這位會員\"" : "")) + ">" +
                 (m.is_reviewer ? "取消小編授權" : "設為小編（審核人員）") + "</button>";
             }
+            if (profile.is_owner) {
+              actions += "<button type=\"button\" data-action=\"name\" data-id=\"" + escapeHtml(m.id) + "\">編輯姓名</button>";
+            }
             var date = m.created_at ? new Date(m.created_at).toLocaleDateString("zh-TW") : "";
-            return "<div class=\"member-row\"><div class=\"info\"><div class=\"email\">" + escapeHtml(m.email) +
-              "</div><div class=\"meta\">" + escapeHtml(roleLabel(m)) + (date ? "・註冊 " + escapeHtml(date) : "") +
+            var nm = displayMemberName(m);
+            return "<div class=\"member-row\"><div class=\"info\"><div class=\"email\">姓名：" +
+              escapeHtml(nm || "未填姓名") + "</div><div class=\"meta\">郵箱：" + escapeHtml(m.email) +
+              "<br />" + escapeHtml(roleLabel(m)) + (date ? "・註冊 " + escapeHtml(date) : "") +
               "</div></div><div class=\"actions\">" + actions + "</div></div>";
           }).join("");
         }
@@ -6356,6 +6575,7 @@ var qrcode = function() {
         $("memberAdminClose").addEventListener("click", function () {
           $("memberAdmin").hidden = true;
         });
+        if ($("memberSearch")) $("memberSearch").addEventListener("input", renderMembers);
         $("memberList").addEventListener("click", function (event) {
           if (!canReviewMembers()) { $("memberAdmin").hidden = true; return; }
           var button = event.target.closest("button[data-action]");
@@ -6368,6 +6588,30 @@ var qrcode = function() {
           setAdminMsg("正在更新權限…");
           if (action === "reviewer" && !profile.is_owner) {
             setAdminMsg("只有擁有人可以指定或取消小編授權。", "error");
+            return;
+          }
+          if (action === "name") {
+            if (!profile.is_owner) { setBusy(false); setAdminMsg("只有擁有人可以編輯會員姓名。", "error"); return; }
+            var target = members.filter(function (m) { return m.id === targetId; })[0];
+            var input = window.prompt("請輸入這位會員的姓名（供查核）", target ? displayMemberName(target) : "");
+            if (input === null) { setBusy(false); return; }
+            var newName = input.trim().slice(0, 50);
+            if (!newName) { setBusy(false); setAdminMsg("姓名不可空白。", "error"); return; }
+            setBusy(true);
+            setAdminMsg("正在儲存姓名…");
+            rpc("set_skin_member_name", { target_id: targetId, name_value: newName }).then(function () {
+              var ov = memberNameOverrides(); delete ov[targetId];
+              try { localStorage.setItem(NAME_OVERRIDE_KEY, JSON.stringify(ov)); } catch (e) {}
+              setAdminMsg("姓名已更新。", "ok");
+              return loadMembers(true);
+            }).catch(function () {
+              /* migration 尚未執行：先存本機顯示，部署執行 member-name-migration.sql 後改走後台持久化 */
+              var ov = memberNameOverrides(); ov[targetId] = newName;
+              try { localStorage.setItem(NAME_OVERRIDE_KEY, JSON.stringify(ov)); } catch (e) {}
+              if (target) target.name = newName;
+              renderMembers();
+              setAdminMsg("姓名已先存在這台裝置顯示；後台姓名欄位建置（migration）完成後將永久保存。", "ok");
+            }).finally(function () { setBusy(false); });
             return;
           }
           var call = action === "approved"
