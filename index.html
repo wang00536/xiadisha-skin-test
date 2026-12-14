@@ -1255,36 +1255,36 @@
           <div class="cardbot bob" aria-hidden="true"><svg class="botic" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#f0d992" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#c9a961"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#123a6e" stroke="#f0d992" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#f0d992"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#f0d992"/><path d="M42 57 q8 6 16 0" stroke="#c9a961" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#0d2a52" stroke="#f0d992" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#c9a961"/></svg></div>
           <div class="steps"><span class="cur">1 基本資料</span><span>2 拍照分析</span><span>3 膚況問卷</span><span>4 檢測報告</span></div>
           <h2 class="sec"><span class="no">01</span>基本資料與同意</h2>
-          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。出生年月只收年／月，用來計算年齡與同齡對照。郵箱為必填，隨報告儲存。</p>
+          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。基本資料全部必填。出生年月只收年／月，用來計算年齡與同齡對照。</p>
           <div class="grid2">
             <div>
-              <label class="f" for="fName">姓名 <span class="req">*</span></label>
-              <input type="text" id="fName" placeholder="例：王小美" autocomplete="name" enterkeyhint="next" />
+              <label class="f" for="fName">姓名 <span class="req">*</span>（必填）</label>
+              <input type="text" id="fName" required aria-required="true" placeholder="例：王小美" autocomplete="name" enterkeyhint="next" />
             </div>
             <div>
-              <label class="f" for="fPhone">手機號碼 <span class="req">*</span>（門店聯繫用）</label>
-              <input type="tel" id="fPhone" placeholder="例：0912-345-678" autocomplete="tel" inputmode="tel" enterkeyhint="next" />
+              <label class="f" for="fPhone">手機號碼 <span class="req">*</span>（必填）</label>
+              <input type="tel" id="fPhone" required aria-required="true" placeholder="例：0912-345-678" autocomplete="tel" inputmode="tel" enterkeyhint="next" />
             </div>
             <div>
-              <label class="f" for="fAge">年齡層 <span class="req">*</span></label>
-              <select id="fAge">
+              <label class="f" for="fAge">年齡層 <span class="req">*</span>（必填）</label>
+              <select id="fAge" required aria-required="true">
                 <option value="">請選擇</option>
                 <option>20 歲以下</option><option>21–30 歲</option><option>31–40 歲</option>
                 <option>41–50 歲</option><option>51–60 歲</option><option>61 歲以上</option>
               </select>
             </div>
             <div>
-              <label class="f" for="fGender">性別 <span class="req">*</span></label>
-              <select id="fGender">
+              <label class="f" for="fGender">性別 <span class="req">*</span>（必填）</label>
+              <select id="fGender" required aria-required="true">
                 <option value="">請選擇</option>
                 <option>女性</option><option>男性</option><option>不便透露</option>
               </select>
             </div>
             <div>
-              <label class="f">出生年月 <span class="req">*</span>（只收年／月）</label>
+              <label class="f">出生年月 <span class="req">*</span>（必填，只收年／月）</label>
               <div class="birthrow">
-                <select id="fBirthYear" aria-label="出生年"><option value="">出生年</option></select>
-                <select id="fBirthMonth" aria-label="出生月"><option value="">出生月</option></select>
+                <select id="fBirthYear" aria-label="出生年（必填）" required aria-required="true"><option value="">出生年</option></select>
+                <select id="fBirthMonth" aria-label="出生月（必填）" required aria-required="true"><option value="">出生月</option></select>
               </div>
             </div>
             <div>
@@ -1292,8 +1292,8 @@
               <input type="email" id="fEmail" placeholder="例：name@example.com" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-required="true" />
             </div>
             <div>
-              <label class="f" for="fCity">居住地區（臺灣） <span class="req">*</span></label>
-              <select id="fCity">
+              <label class="f" for="fCity">居住地區（臺灣） <span class="req">*</span>（必填）</label>
+              <select id="fCity" required aria-required="true">
                 <option value="">請選擇居住地區</option>
                 <option value="臺北市">臺北市</option><option value="新北市">新北市</option><option value="桃園市">桃園市</option><option value="臺中市">臺中市</option>
                 <option value="臺南市">臺南市</option><option value="高雄市">高雄市</option><option value="基隆市">基隆市</option><option value="新竹市">新竹市</option>
@@ -1305,8 +1305,8 @@
             </div>
           </div>
           <label class="consent">
-            <input type="checkbox" id="fConsent" />
-            <span>我同意提供蓮馥生技有限公司本次填寫的資料與臉部照片，用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析，本人可隨時向門店要求刪除我的報告與照片。</span>
+            <input type="checkbox" id="fConsent" required aria-required="true" />
+            <span>（必填）我同意提供蓮馥生技有限公司本次填寫的資料與臉部照片，用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析，本人可隨時向門店要求刪除我的報告與照片。</span>
           </label>
           <div class="err" id="err1" role="alert"></div>
           <div class="btnrow stickybar">
@@ -1761,18 +1761,18 @@
           markInvalid(markEl || el, !ok);
           if (!ok){ missing.push(label); if (!firstEl) firstEl = markEl || el; }
         }
-        need($("fName"), !!$("fName").value.trim(), "姓名");
+        need($("fName"), !!$("fName").value.trim(), "姓名（必填）");
         var phoneDigits = $("fPhone").value.replace(/[^0-9]/g, "");
         need($("fPhone"), phoneDigits.length >= 8, "手機號碼（必填，請填完整號碼）");
-        need($("fBirthYear"), !!$("fBirthYear").value, "出生年");
-        need($("fBirthMonth"), !!$("fBirthMonth").value, "出生月");
+        need($("fBirthYear"), !!$("fBirthYear").value, "出生年（必填）");
+        need($("fBirthMonth"), !!$("fBirthMonth").value, "出生月（必填）");
         var emailVal = $("fEmail").value.trim();
         need($("fEmail"), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal), "郵箱（必填，請填正確格式，例：name@example.com）");
-        need($("fAge"), !!$("fAge").value, "年齡層");
-        need($("fGender"), !!$("fGender").value, "性別");
-        need($("fCity"), !!$("fCity").value, "居住地區");
+        need($("fAge"), !!$("fAge").value, "年齡層（必填）");
+        need($("fGender"), !!$("fGender").value, "性別（必填）");
+        need($("fCity"), !!$("fCity").value, "居住地區（必填）");
         var consentLabel = document.querySelector("label.consent");
-        need($("fConsent"), $("fConsent").checked, "勾選下方的同意書", consentLabel);
+        need($("fConsent"), $("fConsent").checked, "勾選下方的同意書（必填）", consentLabel);
         if (missing.length){
           $("err1").textContent = "還差這幾項才能往下： " + missing.join("、") + "。缺的欄位已用紅框標示，補好後再按一次「下一步」。";
           if (scroll && firstEl && firstEl.scrollIntoView){
