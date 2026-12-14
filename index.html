@@ -1147,7 +1147,7 @@
           </div>
           <form id="memberForm" novalidate>
             <div id="memberNameWrap" hidden>
-              <label class="member-field" for="memberName">姓名（必填，供擁有人／小編查核）</label>
+              <label class="member-field" for="memberName">姓名（必填）</label>
               <input class="member-input" id="memberName" type="text" autocomplete="name" placeholder="請輸入姓名" maxlength="50" />
             </div>
             <label class="member-field" for="memberEmail">Email</label>
@@ -1208,7 +1208,7 @@
         </div>
         <p class="sub" id="memberAdminSummary">正在讀取會員名單…</p>
         <div class="member-msg" id="memberAdminMsg" role="alert"></div>
-        <input type="search" id="memberSearch" placeholder="以姓名或郵箱搜尋查核會員…" autocomplete="off" style="width:100%;padding:11px 12px;border:1.5px solid var(--fieldline,#3a5a8a);border-radius:10px;background:var(--panel2,#0d2a52);color:inherit;font-size:16px;font-family:inherit;margin:8px 0 4px;" />
+        <input type="search" id="memberSearch" placeholder="以姓名或郵箱搜尋會員…" autocomplete="off" style="width:100%;padding:11px 12px;border:1.5px solid var(--fieldline,#3a5a8a);border-radius:10px;background:var(--panel2,#0d2a52);color:inherit;font-size:16px;font-family:inherit;margin:8px 0 4px;" />
         <div id="memberList"></div>
       </div>
     </section>
@@ -1255,7 +1255,7 @@
           <div class="cardbot bob" aria-hidden="true"><svg class="botic" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#f0d992" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#c9a961"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#123a6e" stroke="#f0d992" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#f0d992"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#f0d992"/><path d="M42 57 q8 6 16 0" stroke="#c9a961" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#0d2a52" stroke="#f0d992" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#c9a961"/></svg></div>
           <div class="steps"><span class="cur">1 基本資料</span><span>2 拍照分析</span><span>3 膚況問卷</span><span>4 檢測報告</span></div>
           <h2 class="sec"><span class="no">01</span>基本資料與同意</h2>
-          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。出生年月只收年／月，用來計算年齡與同齡對照。郵箱為必填，隨報告儲存，供擁有人在後台查核；小編（審核人員）可在會員審核名單查核會員郵箱。</p>
+          <p class="sub">先留下基本資料，檢測完成後報告會彙整到本頁的「客戶檔案」，方便現場調閱、追蹤保養進度，並可匯出 CSV 建檔保存。出生年月只收年／月，用來計算年齡與同齡對照。郵箱為必填，隨報告儲存。</p>
           <div class="grid2">
             <div>
               <label class="f" for="fName">姓名 <span class="req">*</span></label>
@@ -1288,7 +1288,7 @@
               </div>
             </div>
             <div>
-              <label class="f" for="fEmail">郵箱 <span class="req">*</span>（必填，擁有人查核用）</label>
+              <label class="f" for="fEmail">郵箱 <span class="req">*</span>（必填）</label>
               <input type="email" id="fEmail" placeholder="例：name@example.com" autocomplete="email" inputmode="email" enterkeyhint="next" required aria-required="true" />
             </div>
             <div>
@@ -1303,16 +1303,10 @@
                 <option value="金門縣">金門縣</option><option value="連江縣">連江縣</option><option value="其他地區">其他地區</option>
               </select>
             </div>
-            <div>
-              <label class="f" for="fStore">檢測門店／通路</label>
-              <select id="fStore">
-                <option>線上自行檢測</option><option>門店現場檢測</option><option>合作店家檢測</option>
-              </select>
-            </div>
           </div>
           <label class="consent">
             <input type="checkbox" id="fConsent" />
-            <span>我同意夏蒂紗將本次填寫的資料與臉部照片用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析，本人可隨時向門店要求刪除我的報告與照片。</span>
+            <span>我同意提供蓮馥生技有限公司本次填寫的資料與臉部照片，用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析，本人可隨時向門店要求刪除我的報告與照片。</span>
           </label>
           <div class="err" id="err1" role="alert"></div>
           <div class="btnrow stickybar">
@@ -1515,7 +1509,7 @@
         <div class="card hud">
           <div class="cardbot bob" aria-hidden="true"><svg class="botic" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#f0d992" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#c9a961"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#1899bb"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#123a6e" stroke="#f0d992" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#f0d992"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#f0d992"/><path d="M42 57 q8 6 16 0" stroke="#c9a961" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#0d2a52" stroke="#f0d992" stroke-width="2.5"/><circle cx="50" cy="83" r="6" fill="#c9a961"/></svg></div>
           <h2 class="sec"><span class="no">A1</span>客戶檔案・報告總覽 <span id="adminRoleBadge" class="chip" hidden>小編唯讀</span></h2>
-          <p class="sub">顧客在本裝置完成的每一份檢測，都會彙整到這裡的客戶檔案（只留在這台裝置的瀏覽器，不跨裝置回傳）。可用姓名、手機或郵箱搜尋查核、看單份完整報告；基本資料與檢測報告可下載 Word／Excel／CSV，按下載當下即時讀取最新資料產生，隨時更新。</p>
+          <p class="sub">顧客在本裝置完成的每一份檢測，都會彙整到這裡的客戶檔案（只留在這台裝置的瀏覽器，不跨裝置回傳）。可用姓名、手機或郵箱搜尋、看單份完整報告；基本資料與檢測報告可下載 Word／Excel／CSV，按下載當下即時讀取最新資料產生，隨時更新。</p>
           <div class="stats">
             <div class="stat"><div class="v" id="stTotal">0</div><div class="k">累計報告</div></div>
             <div class="stat"><div class="v" id="stToday">0</div><div class="k">今日報告</div></div>
@@ -2221,7 +2215,7 @@
           age: $("fAge").value,
           gender: $("fGender").value,
           city: $("fCity").value,
-          store: $("fStore").value,
+          store: "",
           scores: res.scores,
           overall: res.overall,
           usedPhoto: res.usedPhoto,
@@ -2314,7 +2308,7 @@
         var lines = [];
         lines.push("夏蒂紗 AI 皮膚檢測報告");
         lines.push("報告編號：" + rep.id + "　時間：" + fmtTime(rep.time));
-        lines.push("姓名：" + rep.name + "　年齡層：" + rep.age + "　性別：" + rep.gender + "　居住：" + rep.city + "　通路：" + rep.store);
+        lines.push("姓名：" + rep.name + "　年齡層：" + rep.age + "　性別：" + rep.gender + "　居住：" + rep.city);
         if (rep.phone) lines.push("手機：" + rep.phone);
         lines.push("綜合評分：" + rep.overall + " 分（" + gradeOf(rep.overall) + "）" + (rep.usedPhoto ? "（含照片輔助分析）" : "（僅問卷評分）"));
         lines.push("---- 八項膚況 ----");
@@ -2408,7 +2402,7 @@
           var mini = DIMS.map(function(d){ return d.name + " " + r.scores[d.id]; }).join("・");
           return '<div class="rep">' +
             (r.photo ? '<img class="thumb" src="' + r.photo + '" alt="' + esc(r.name) + ' 的檢測照片" />' : "") +
-            '<div class="who"><b>' + esc(r.name) + '</b><div>' + fmtTime(r.time) + "・" + esc(r.age) + "・" + esc(r.gender) + "・" + esc(r.city) + "・" + esc(r.store) + (r.usedPhoto ? "・含照片分析" : "・僅問卷") + '</div></div>' +
+            '<div class="who"><b>' + esc(r.name) + '</b><div>' + fmtTime(r.time) + "・" + esc(r.age) + "・" + esc(r.gender) + "・" + esc(r.city) + (r.usedPhoto ? "・含照片分析" : "・僅問卷") + '</div></div>' +
             '<div class="osc">' + r.overall + '<span style="font-size:12px;"> 分</span></div>' +
             '<button class="btn" data-view="' + r.id + '">看完整報告</button>' +
             '<div class="mini">最需留意：' + worst.map(function(w){ return DIMMAP[w].name + " " + r.scores[w]; }).join("、") + "<br />" + mini + "<br />推薦：" + r.recos.join("、") + '</div>' +
@@ -2436,7 +2430,7 @@
         }).join("");
         $("dlgBody").innerHTML =
           "<h2 class='sec'>" + esc(rep.name) + " 的檢測報告</h2>" +
-          "<p class='sub'>" + fmtTime(rep.time) + "・" + esc(rep.age) + "・" + esc(rep.gender) + "・" + esc(rep.city) + "・" + esc(rep.store) + (rep.phone ? "・" + esc(rep.phone) : "") + "<br />綜合評分：<b style='font-size:19px;'>" + rep.overall + " 分</b>（" + gradeOf(rep.overall) + "）" + (rep.usedPhoto ? "・含照片輔助分析" : "・僅問卷評分") + "</p>" +
+          "<p class='sub'>" + fmtTime(rep.time) + "・" + esc(rep.age) + "・" + esc(rep.gender) + "・" + esc(rep.city) + (rep.phone ? "・" + esc(rep.phone) : "") + "<br />綜合評分：<b style='font-size:19px;'>" + rep.overall + " 分</b>（" + gradeOf(rep.overall) + "）" + (rep.usedPhoto ? "・含照片輔助分析" : "・僅問卷評分") + "</p>" +
           (rep.photo ? '<img src="' + rep.photo + '" alt="檢測照片" style="width:130px;border-radius:10px;display:block;margin-bottom:8px;" />' : "") +
           dims +
           "<h3 style='margin:18px 0 6px;font-size:16px;'>推薦產品</h3>" +
@@ -2462,9 +2456,9 @@
       $("btnCsv").addEventListener("click", function(){
         if (!canAccessAdmin()){ applyAdminAccess(); return; }
         if (!reports.length){ var b = $("btnCsv"); var old = b.textContent; b.textContent = "尚無報告可匯出"; setTimeout(function(){ b.textContent = old; }, 1800); return; }
-        var head = ["報告編號","時間","姓名","手機","年齡層","性別","居住地區","通路","綜合評分"].concat(DIMS.map(function(d){ return d.name; })).concat(["推薦產品","含照片分析"]);
+        var head = ["報告編號","時間","姓名","手機","年齡層","性別","居住地區","綜合評分"].concat(DIMS.map(function(d){ return d.name; })).concat(["推薦產品","含照片分析"]);
         var rows = reports.map(function(r){
-          var base = [r.id, fmtTime(r.time), r.name, r.phone || "", r.age, r.gender, r.city, r.store, r.overall];
+          var base = [r.id, fmtTime(r.time), r.name, r.phone || "", r.age, r.gender, r.city, r.overall];
           DIMS.forEach(function(d){ base.push(r.scores[d.id]); });
           base.push(r.recos.join("、"));
           base.push(r.usedPhoto ? "是" : "否");
@@ -2926,7 +2920,7 @@
         lines.push("夏蒂紗 AI 皮膚檢測報告（雙軌版）");
         lines.push("報告編號：" + rep.id + "　時間：" + fmtTime(rep.time));
         lines.push("姓名：" + rep.name + "　年齡：" + ageYearsOf(rep) + " 歲　性別：" + rep.gender +
-          "　居住：" + rep.city + "　通路：" + rep.store);
+          "　居住：" + rep.city);
         if (rep.birthYear) lines.push("出生年月：" + rep.birthYear + "/" + rep.birthMonth);
         if (rep.phone) lines.push("手機：" + rep.phone);
         if (rep.email) lines.push("郵箱：" + rep.email);
@@ -2992,7 +2986,7 @@
           return '<div class="rep">' +
             (r.photo ? '<img class="thumb" src="' + r.photo + '" alt="' + esc(r.name) + ' 的檢測照片" />' : "") +
             '<div class="who"><b>' + esc(r.name) + "</b><div>" + fmtTime(r.time) + "・" + ageYearsOf(r) + " 歲・" +
-            esc(r.gender) + "・" + esc(r.city) + "・" + esc(r.store) + "・" +
+            esc(r.gender) + "・" + esc(r.city) + "・" +
             (r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）") + (r.testType === "quick" ? "・照片判讀" : r.usedPhoto ? "・含照片分析" : "・僅問卷") +
             "<br />手機：" + esc(r.phone || "（未填）") + "・郵箱：" + esc(r.email || "（未填）") + "</div></div>" +
             '<div class="osc">' + r.overall + '<span style="font-size:12px;"> 分</span></div>' +
@@ -3030,7 +3024,7 @@
         $("dlgBody").innerHTML =
           "<h2 class='sec'>" + esc(rep.name) + " 的檢測報告</h2>" +
           "<p class='sub'>" + fmtTime(rep.time) + "・" + ageYearsOf(rep) + " 歲・" + esc(rep.gender) + "・" +
-          esc(rep.city) + "・" + esc(rep.store) + (rep.phone ? "・" + esc(rep.phone) : "") +
+          esc(rep.city) + (rep.phone ? "・" + esc(rep.phone) : "") +
           (rep.email ? "・" + esc(rep.email) : "") + "<br />綜合評分：<b style='font-size:19px;'>" + rep.overall +
           " 分</b>（" + gradeOf(rep.overall) + "）・儀器八項 " + (rep.deviceOverall != null ? rep.deviceOverall : "–") +
           " 分・現有八項 " + (rep.existingOverall != null ? rep.existingOverall : "–") + " 分" +
@@ -3040,7 +3034,7 @@
           "<table style='width:100%;border-collapse:collapse;font-size:14px;line-height:1.7;'>" +
           [["姓名", rep.name], ["性別", rep.gender], ["出生年月", rep.birthYear ? rep.birthYear + "/" + rep.birthMonth : ""],
            ["年齡", ageYearsOf(rep) + " 歲（" + (rep.age || "") + "）"], ["手機", rep.phone || "（未填）"],
-           ["郵箱", rep.email || "（未填）"], ["居住地區", rep.city], ["檢測門店／通路", rep.store],
+           ["郵箱", rep.email || "（未填）"], ["居住地區", rep.city],
            ["檢測日期", fmtTime(rep.time)], ["測型", rep.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）"],
            ["綜合分", rep.overall + " 分（" + gradeOf(rep.overall) + "）"]]
             .map(function (kv) { return "<tr><td style='width:110px;padding:4px 8px;border:1px solid rgba(140,180,230,.35);font-weight:700;'>" + kv[0] + "</td><td style='padding:4px 8px;border:1px solid rgba(140,180,230,.35);overflow-wrap:anywhere;'>" + esc(kv[1]) + "</td></tr>"; }).join("") +
@@ -3065,13 +3059,13 @@
           return;
         }
         var allIds = ALL_DIMS.map(function (d) { return d.id; });
-        var head = ["報告編號", "時間", "姓名", "手機", "郵箱", "出生年月", "年齡", "年齡層", "性別", "居住地區", "通路",
+        var head = ["報告編號", "時間", "姓名", "手機", "郵箱", "出生年月", "年齡", "年齡層", "性別", "居住地區",
           "檢測類型", "綜合評分", "儀器八項平均", "現有八項平均"]
           .concat(allIds.map(function (id) { return ALLMAP[id].name; }))
           .concat(["推薦產品", "含照片分析"]);
         var rows = reports.map(function (r) {
           var base = [r.id, fmtTime(r.time), r.name, r.phone || "", r.email || "",
-            r.birthYear ? r.birthYear + "/" + r.birthMonth : "", ageYearsOf(r), r.age, r.gender, r.city, r.store,
+            r.birthYear ? r.birthYear + "/" + r.birthMonth : "", ageYearsOf(r), r.age, r.gender, r.city,
             r.testType === "full" ? "全面測" : "快速測", r.overall,
             r.deviceOverall != null ? r.deviceOverall : "", r.existingOverall != null ? r.existingOverall : ""];
           allIds.forEach(function (id) { base.push(r.scores[id] != null ? r.scores[id] : ""); });
@@ -3118,14 +3112,14 @@
       }
       function exportHead() {
         return ["報告編號", "檢測日期", "姓名", "性別", "出生年月", "年齡", "年齡層", "手機", "郵箱",
-          "居住地區", "檢測門店／通路", "測型", "綜合分", "儀器八項平均", "現有八項平均"]
+          "居住地區", "測型", "綜合分", "儀器八項平均", "現有八項平均"]
           .concat(ALL_DIMS.map(function (d) { return d.name; }))
           .concat(["護膚重點 TOP3", "推薦產品", "含照片分析", "備註"]);
       }
       function exportRow(r) {
         var row = [r.id, fmtTime(r.time), r.name || "", r.gender || "",
           r.birthYear ? r.birthYear + "/" + r.birthMonth : "", ageYearsOf(r), r.age || "",
-          r.phone || "", r.email || "", r.city || "", r.store || "",
+          r.phone || "", r.email || "", r.city || "",
           r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷，照片判讀）",
           r.overall, r.deviceOverall != null ? r.deviceOverall : "",
           r.existingOverall != null ? r.existingOverall : ""];
@@ -3158,7 +3152,7 @@
             ["出生年月", r.birthYear ? r.birthYear + "/" + r.birthMonth : ""],
             ["年齡", ageYearsOf(r) + " 歲（" + (r.age || "") + "）"],
             ["手機", r.phone || "（未填）"], ["郵箱", r.email || "（未填）"],
-            ["居住地區", r.city], ["檢測門店／通路", r.store],
+            ["居住地區", r.city],
             ["檢測日期", fmtTime(r.time)],
             ["測型", r.testType === "full" ? "全面測（正臉＋左右臉＋問卷）" : "快速測（正臉・免問卷，照片判讀）"],
             ["綜合分", r.overall + " 分（" + gradeOf(r.overall) + "）"],
@@ -6720,7 +6714,7 @@ var qrcode = function() {
           var password = $("memberPassword").value;
           var memberName = $("memberName") ? $("memberName").value.trim() : "";
           if (mode === "register" && !memberName) {
-            setMsg("請輸入姓名（必填，供擁有人／小編查核）。", "error");
+            setMsg("請輸入姓名（必填）。", "error");
             if ($("memberName")) $("memberName").focus();
             return;
           }
@@ -6954,7 +6948,7 @@ var qrcode = function() {
           if (action === "name") {
             if (!profile.is_owner) { setBusy(false); setAdminMsg("只有擁有人可以編輯會員姓名。", "error"); return; }
             var target = members.filter(function (m) { return m.id === targetId; })[0];
-            var input = window.prompt("請輸入這位會員的姓名（供查核）", target ? displayMemberName(target) : "");
+            var input = window.prompt("請輸入這位會員的姓名", target ? displayMemberName(target) : "");
             if (input === null) { setBusy(false); return; }
             var newName = input.trim().slice(0, 50);
             if (!newName) { setBusy(false); setAdminMsg("姓名不可空白。", "error"); return; }
