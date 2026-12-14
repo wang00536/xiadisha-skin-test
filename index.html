@@ -713,7 +713,7 @@
       .testtype span{ font-size:13px; color:var(--muted); line-height:1.6; }
       .sidearea{ margin-top:14px; border:1px dashed var(--line); border-radius:12px; padding:12px; }
       .sidegrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-      .sidegrid img{ width:100%; max-height:150px; object-fit:cover; border-radius:10px; display:block; margin-top:8px; }
+      .sidegrid img{ width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; margin-top:8px; }
       .analyzestage{ position:absolute; left:8px; right:8px; bottom:8px; background:rgba(8,26,54,.82); color:#cfeeff; border:1px solid rgba(56,225,255,.6); border-radius:9px; padding:7px 10px; font-size:13px; font-weight:700; display:none; }
       .scanning .analyzestage{ display:block; }
       .summaryrow{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:14px; }
@@ -918,6 +918,71 @@
       @media (prefers-reduced-motion: reduce){
         .botassist .botic, .botassist .boteye, .botassist .botarm-r{ animation:none !important; }
       }
+
+      /* ---------- 即時相機：虛線人臉框＋自然光提醒＋5 秒倒數 ---------- */
+      .lightwarn{
+        margin:0 0 14px; padding:12px 14px; border-radius:12px; text-align:left;
+        background:linear-gradient(135deg, rgba(240,217,146,.20), rgba(56,225,255,.10));
+        border:1.5px solid rgba(240,217,146,.75); color:var(--ink);
+        font-size:15px; font-weight:800; line-height:1.65;
+        box-shadow:0 0 18px rgba(240,217,146,.25), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .lightwarn b{ color:#f0d992; }
+      .livecam{ margin:0 auto 14px; max-width:430px; }
+      .livecam[hidden]{ display:none !important; }
+      .livecam-title{ font-size:16px; font-weight:900; letter-spacing:.04em; margin:0 0 8px; }
+      .livecam-stage{
+        position:relative; width:min(100%, calc(62dvh * 3 / 4)); aspect-ratio:3/4; margin:0 auto;
+        border-radius:16px; overflow:hidden; background:#04101f;
+        border:1.5px solid rgba(56,225,255,.65);
+        box-shadow:0 16px 34px rgba(3,12,28,.5), 0 0 26px rgba(56,225,255,.30);
+      }
+      .livecam-stage video{
+        position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+        transform:scaleX(-1); background:#04101f;
+      }
+      .faceguide{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+      .faceguide .face-ellipse{ fill:rgba(56,225,255,.05); stroke:#f0d992; stroke-width:3; stroke-dasharray:10 8; filter:drop-shadow(0 0 6px rgba(240,217,146,.8)); }
+      .faceguide .guide-line{ stroke:#38e1ff; stroke-width:2; stroke-dasharray:7 7; opacity:.9; filter:drop-shadow(0 0 5px rgba(56,225,255,.8)); }
+      .faceguide .guide-corner{ fill:none; stroke:#38e1ff; stroke-width:4; stroke-linecap:round; filter:drop-shadow(0 0 6px rgba(56,225,255,.9)); }
+      .faceguide text{ fill:#eaf7ff; font-size:13px; font-weight:800; paint-order:stroke; stroke:rgba(4,16,31,.85); stroke-width:4px; }
+      .livecam-hint{
+        position:absolute; left:10px; right:10px; top:10px; margin:0; padding:9px 12px;
+        border-radius:10px; background:rgba(4,16,31,.62); color:#eaf7ff;
+        font-size:13.5px; font-weight:800; line-height:1.45; pointer-events:none;
+      }
+      .countnum{
+        position:absolute; top:64px; right:12px; width:76px; height:76px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        background:rgba(4,16,31,.72); border:2px solid rgba(240,217,146,.85);
+        font-size:48px; font-weight:900; color:#f0d992; pointer-events:none;
+        text-shadow:0 3px 0 rgba(0,0,0,.45), 0 0 22px rgba(240,217,146,.85), 0 0 48px rgba(56,225,255,.55);
+      }
+      .rotatehint{
+        position:absolute; inset:0; z-index:5; display:none;
+        align-items:center; justify-content:center; text-align:center; padding:24px;
+        background:rgba(4,16,31,.88); color:#f0d992;
+        font-size:22px; font-weight:900; line-height:1.6; pointer-events:none;
+      }
+      .livecam.landscape .rotatehint{ display:flex; }
+      @media (orientation:landscape) and (max-height:500px){
+        .livecam-stage{ width:min(100%, calc(58dvh * 3 / 4)); }
+        .rotatehint{ display:flex; }
+      }
+      .countnum[hidden]{ display:none !important; }
+      .livecam-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+      .livecam-btns .btn{ flex:1 1 150px; min-height:54px; font-size:16px; }
+      .livecam-btns .btn[hidden]{ display:none !important; }
+      .livecam-err{ margin:10px 0 0; font-size:14.5px; line-height:1.65; color:#ffd9a8; font-weight:700; }
+      .livecam-err:empty{ display:none; }
+      .photoconfirm{ margin:0 auto 14px; max-width:430px; }
+      .photoconfirm[hidden]{ display:none !important; }
+      .photoconfirm img{
+        width:min(100%, calc(62dvh * 3 / 4)); aspect-ratio:3/4; object-fit:cover; display:block; margin:0 auto;
+        border-radius:16px; border:1.5px solid rgba(240,217,146,.8);
+        box-shadow:0 16px 34px rgba(3,12,28,.5), 0 0 26px rgba(240,217,146,.30);
+      }
+      .photoconfirm .livecam-hint{ position:static; margin-top:10px; }
     </style>
   </head>
   <body class="auth-locked">
@@ -927,7 +992,7 @@
       <section class="member-card" aria-labelledby="memberTitle">
         <div class="member-status" id="memberStatus">會員專用</div>
         <h1 class="member-brand" id="memberTitle">夏蒂紗 AI 皮膚檢測</h1>
-        <p class="member-sub" id="memberIntro">請先登入會員。註冊後須由開通者開通權限，才能開始皮膚檢測。</p>
+        <p class="member-sub" id="memberIntro">請先登入會員。註冊後須由擁有人或小編（審核人員）開通權限，才能開始皮膚檢測。</p>
 
         <div id="memberConfig" hidden>
           <p class="member-sub">尚未完成後台設定，請聯絡站長完成 Supabase 設定後再開啟本頁。</p>
@@ -951,11 +1016,24 @@
             <button class="member-primary" id="memberSubmit" type="submit">登入</button>
           </form>
           <button class="member-link" id="memberForgot" type="button">忘記密碼</button>
-          <div class="member-note">前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人開通後才能使用。</div>
+          <div class="member-note" id="memberAuthNote">前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。</div>
+        </div>
+
+        <div id="memberOtp" hidden>
+          <p class="member-sub">密碼正確。為保護帳號，已傳送 6 位數驗證碼到你的信箱，請輸入驗證碼完成登入（兩道驗證）。</p>
+          <p class="member-sub" id="memberOtpEmail"></p>
+          <form id="memberOtpForm" novalidate>
+            <label class="member-field" for="memberOtpCode">信箱驗證碼</label>
+            <input class="member-input" id="memberOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="請輸入 6 位數驗證碼" maxlength="6" required />
+            <button class="member-primary" id="memberOtpSubmit" type="submit">驗證並進入</button>
+          </form>
+          <button class="member-link" id="memberOtpResend" type="button">重新傳送驗證碼</button>
+          <button class="member-secondary" id="memberOtpLogout" type="button">取消登入</button>
+          <div class="member-note">驗證碼有時效，逾時或輸入錯誤會被擋下，請按「重新傳送驗證碼」再試（60 秒可重寄一次）。沒收到請檢查垃圾信匣。</div>
         </div>
 
         <div id="memberPending" hidden>
-          <p class="member-sub">你的帳號正在等待開通。開通者完成開通後，按下方按鈕即可進入皮膚檢測，不必重新註冊。</p>
+          <p class="member-sub" id="memberPendingIntro">你的帳號正在等待開通。擁有人或小編（審核人員）完成開通後，按下方按鈕即可進入皮膚檢測，不必重新註冊。</p>
           <p class="member-sub" id="memberPendingEmail"></p>
           <button class="member-primary" id="memberCheck" type="button">檢查開通狀態</button>
           <button class="member-secondary" id="memberPendingLogout" type="button">登出</button>
@@ -1092,12 +1170,53 @@
         <div class="card hud hidden" id="step2">
           <div class="steps"><span class="done">1 基本資料</span><span class="cur">2 拍照分析</span><span>3 膚況問卷</span><span>4 檢測報告</span></div>
           <h2 class="sec"><span class="no">02</span>拍照／上傳照片</h2>
-          <p class="sub">系統會讀取照片中臉部區域的明亮度、泛紅、出油光澤與紋理均勻度，作為輔助指標，結合問卷一起評分，結果更貼近你的實際膚況。</p>
+          <p class="sub" id="step2Sub">快速測不須填問卷：拍好正臉照片後直接分析產生報告，評分只用照片判讀。</p>
           <div class="testtype" role="group" aria-label="選擇測膚類型">
-            <button type="button" id="typeQuick" aria-pressed="true"><b>快速測</b><span>僅測正臉，快速了解膚質</span></button>
-            <button type="button" id="typeFull" aria-pressed="false"><b>全面測</b><span>正臉＋左右臉，全方位了解膚質（側臉照片僅供參考，不另加權）</span></button>
+            <button type="button" id="typeQuick" aria-pressed="true"><b>快速測</b><span>僅測正臉・免問卷，拍照直接出報告</span></button>
+            <button type="button" id="typeFull" aria-pressed="false"><b>全面測</b><span>正臉＋左右臉＋膚況問卷，全方位了解膚質（側臉照片僅供參考，不另加權）</span></button>
           </div>
           <div class="photobox" id="photobox">
+            <p class="lightwarn" id="lightWarn" role="note">☀ 拍攝前提醒：請在<b>光線明亮的自然光／白光</b>下拍攝；室內請以<b>白光</b>檢測，<b>不可用暖色光源（黃光）</b>。系統會偵測光線，太暗或暖色光源將不可檢測，須換到白光處重拍。</p>
+            <div class="livecam" id="liveCam" hidden>
+              <p class="livecam-title" id="liveCamTitle">正臉拍攝</p>
+              <div class="livecam-stage" id="liveCamStage">
+                <video id="liveVideo" autoplay muted playsinline webkit-playsinline aria-label="相機即時預覽"></video>
+                <svg class="faceguide" id="faceGuide" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="guide-corner" d="M18 52 V24 Q18 18 24 18 H52" />
+                  <path class="guide-corner" d="M248 18 H276 Q282 18 282 24 V52" />
+                  <path class="guide-corner" d="M282 348 V376 Q282 382 276 382 H248" />
+                  <path class="guide-corner" d="M52 382 H24 Q18 382 18 376 V348" />
+                  <ellipse class="face-ellipse" id="faceEllipse" cx="150" cy="192" rx="104" ry="140" />
+                  <line class="guide-line" id="eyeLine" x1="58" y1="172" x2="242" y2="172" />
+                  <line class="guide-line" id="chinLine" x1="78" y1="332" x2="222" y2="332" />
+                  <text id="eyeLabel" x="150" y="162" text-anchor="middle">眼睛對齊此線</text>
+                  <text id="chinLabel" x="150" y="354" text-anchor="middle">下巴對齊此線</text>
+                </svg>
+                <div class="countnum" id="countNum" hidden aria-live="assertive">5</div>
+                <div class="rotatehint" id="rotateHint" role="alert">📱 請直握手機拍攝<br><span style="font-size:15px;color:#eaf7ff;">直幅拍攝臉部才完整對齊虛線框</span></div>
+                <p class="livecam-hint" id="liveCamHint">請靠近鏡頭，讓臉部填滿虛線框</p>
+              </div>
+              <div class="livecam-btns">
+                <button class="btn gold" id="btnCountdown" type="button">開始倒數拍攝（5 秒）</button>
+                <button class="btn cyber" id="btnSnapNow" type="button">立即拍攝</button>
+                <button class="btn" id="btnCancelCount" type="button" hidden>取消倒數</button>
+                <button class="btn ghost" id="btnCloseCam" type="button">關閉相機</button>
+                <button class="btn gold" id="btnNativeCam" type="button" hidden>使用系統相機拍攝</button>
+                <button class="btn cyber" id="btnLiveAlbum" type="button" hidden>從相簿選擇照片</button>
+              </div>
+              <p class="livecam-err" id="liveCamErr" role="alert"></p>
+            </div>
+            <div class="photoconfirm" id="photoConfirm" hidden>
+              <p class="livecam-title" id="confirmTitle">正臉照片預覽</p>
+              <img id="confirmImg" alt="剛拍好的照片預覽" />
+              <p class="livecam-hint" id="confirmHint">確認臉部清楚、光線自然後按「使用這張」；不滿意可返回重拍。</p>
+              <div class="livecam-btns">
+                <button class="btn gold" id="btnUsePhoto" type="button">使用這張</button>
+                <button class="btn cyber" id="btnRetake" type="button">返回重拍</button>
+                <button class="btn" id="btnReselect" type="button">從相簿重選</button>
+                <button class="btn ghost" id="btnCancelConfirm" type="button">取消</button>
+              </div>
+            </div>
             <div id="photoEmpty">
               <div class="emptybot" aria-hidden="true"><svg class="botic lg bob" viewBox="0 0 100 104"><line x1="50" y1="8" x2="50" y2="20" stroke="#38e1ff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#f0d992"/><rect x="13" y="35" width="10" height="19" rx="4" fill="#c39a4a"/><rect x="77" y="35" width="10" height="19" rx="4" fill="#c39a4a"/><rect x="22" y="20" width="56" height="46" rx="13" fill="#0d2a52" stroke="#38e1ff" stroke-width="2.5"/><rect x="31" y="32" width="38" height="18" rx="9" fill="#081a36"/><circle class="boteye" cx="42" cy="41" r="4.5" fill="#38e1ff"/><circle class="boteye" cx="58" cy="41" r="4.5" fill="#38e1ff"/><path d="M42 57 q8 6 16 0" stroke="#f0d992" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 66 h34 l5 28 a6 6 0 0 1 -6 7 h-32 a6 6 0 0 1 -6 -7 z" fill="#123a6e" stroke="#38e1ff" stroke-width="2.5"/><rect x="42" y="77" width="16" height="11" rx="2" fill="#f0d992"/><circle cx="50" cy="82.5" r="3.4" fill="#0d2a52"/></svg></div>
               <p style="margin:6px 0 12px; font-size:15px;">小夏準備好了，把你的臉交給我掃描分析吧</p>
@@ -1105,7 +1224,7 @@
                 <button class="btn gold" id="btnCamera" type="button">開啟前鏡頭拍照</button>
                 <button class="btn cyber" id="btnAlbum" type="button">從相簿選擇照片</button>
               </div>
-              <p class="sub" style="margin:12px auto 0; max-width:430px;">iPhone 請點「開啟前鏡頭拍照」，系統會直接跳出相機，拍完自動開始臉部分析。若在微信等 App 裡點了沒反應，請改用 Safari 開啟本頁再拍。</p>
+              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「開啟前鏡頭拍照」會開啟直幅即時預覽：請直握手機，把臉對齊虛線框，按「開始倒數拍攝」5 秒後自動拍攝，也可以立即拍攝。若相機無法開啟，可改用系統相機或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
             </div>
             <div id="photoHas" class="hidden">
               <div class="scanwrap" id="scanwrap">
@@ -1113,7 +1232,7 @@
                 <div class="scanline"></div><div class="analyzestage" id="analyzeStage">AI 分析中 1/3：提取圖片特徵中，等待分析</div>
               </div>
               <div class="btnrow" style="justify-content:center;">
-                <button class="btn" id="btnCamera2" type="button" style="flex:0 1 auto;">重新拍一張</button>
+                <button class="btn" id="btnCamera2" type="button" style="flex:0 1 auto;">返回重拍</button>
                 <button class="btn" id="btnAlbum2" type="button" style="flex:0 1 auto;">換一張照片</button>
                 <button class="btn gold" id="btnAnalyze" type="button" style="flex:0 1 auto;">開始照片分析</button>
               </div>
@@ -1144,7 +1263,7 @@
               <p class="sub" id="sideNote" style="margin:10px 0 0;"></p>
             </div>
             <div class="tips">
-              拍攝小提醒：摘下眼鏡、撩起瀏海露出額頭與臉頰；光線明亮柔和、不要逆光；盡量素顏或淡妝；平視鏡頭、臉部置於畫面中央。光線與角度會影響照片輔助指標，問卷結果會一起納入評分。
+              拍攝小提醒：摘下眼鏡、撩起瀏海露出額頭與臉頰；光線明亮柔和、不要逆光；盡量素顏或淡妝；平視鏡頭、臉部置於畫面中央。光線與角度會影響照片判讀；快速測只用照片評分，全面測另結合問卷。
             </div>
           </div>
           <div class="err" id="err2" role="alert"></div>
@@ -1152,7 +1271,7 @@
             <button class="btn ghost" id="backTo1" type="button">← 上一步</button>
             <button class="btn gold" id="toStep3" type="button">下一步：膚況問卷 →</button>
           </div>
-          <p class="sub" style="margin-top:10px;">沒有照片也可以繼續，只用問卷評分；但加上照片分析，報告會更精準。</p>
+          <p class="sub" id="step2Note" style="margin-top:10px;">快速測需先拍照，照片分析完成後按「產生我的檢測報告」即可，不用填問卷。</p>
         </div>
 
         <!-- STEP 3 -->
@@ -1230,7 +1349,7 @@
               <button class="btn" id="btnDeleteReport" type="button">刪除這份報告</button>
             </div>
             <p class="sub" id="saveNote" style="margin-top:12px;"></p>
-            <p class="disclaimer">本檢測為問卷與照片的初步膚況評估，結果僅供保養參考，不屬於醫療診斷；如有持續不適或皮膚疾病，請諮詢皮膚科醫師。產品建議依化妝品法規撰寫，僅述及保濕、滋潤、水潤、柔亮光采、調理肌膚等保養用途（P06 為淨白、P08 為清潔、P09 為肌膚修飾）。</p>
+            <p class="disclaimer">本檢測為照片判讀的初步膚況評估（全面測另含問卷），結果僅供保養參考，不屬於醫療診斷；如有持續不適或皮膚疾病，請諮詢皮膚科醫師。產品建議依化妝品法規撰寫，僅述及保濕、滋潤、水潤、柔亮光采、調理肌膚等保養用途（P06 為淨白、P08 為清潔、P09 為肌膚修飾）。</p>
           </div>
         </div>
       </section>
@@ -1418,7 +1537,8 @@
           $("tabCust").setAttribute("aria-selected", "true");
           $("tabAdmin").setAttribute("aria-selected", "false");
           var ma = $("memberAdmin"); if (ma) ma.hidden = true;
-          var mao = $("memberAdminOpen"); if (mao) mao.hidden = true;
+          /* 小編（審核人員）可開會員審核，但不能進後台看客戶報告 */
+          var mao = $("memberAdminOpen"); if (mao) mao.hidden = !window.__skinIsReviewer;
           /* 隱私隔離：清除後台列表/詳情殘留，避免同裝置下一位會員看到他人資料。 */
           ["repList", "dlgBody", "getDlgBody", "memberList"].forEach(function(id){
             var el = $(id); if (el) el.innerHTML = "";
@@ -1522,7 +1642,25 @@
       });
       $("backTo1").addEventListener("click", function(){ showStep(1); });
       $("backTo2").addEventListener("click", function(){ showStep(2); });
-      $("toStep3").addEventListener("click", function(){ showStep(3); });
+      $("toStep3").addEventListener("click", function(){
+        if (window.__testType === "quick"){
+          /* 快速測不須問卷：拍照分析完成後直接產生報告 */
+          if (photoMetrics && !photoMetrics.lightOk){
+            $("err2").textContent = window.__lightBlockMessage(photoMetrics);
+            return;
+          }
+          if (!photoMetrics){
+            $("err2").textContent = photoData
+              ? "照片分析中，請等分析完成（看到四項指標）再按「產生我的檢測報告」。"
+              : "快速測需先拍照：請點「開啟前鏡頭拍照」或「從相簿選擇照片」，分析完成後直接產生報告，不用填問卷。";
+            return;
+          }
+          $("err2").textContent = "";
+          $("btnReport").click();
+          return;
+        }
+        showStep(3);
+      });
 
       /* ---------------- 照片分析 ---------------- */
       /* iPhone 開相機／相簿：由真正的按鈕在點按當下直接觸發檔案欄位。
@@ -1534,10 +1672,16 @@
         try { el.value = ""; } catch (e) {}
         el.click();
       }
-      $("btnCamera").addEventListener("click", function(){ openPicker("fPhotoCam"); });
-      $("btnAlbum").addEventListener("click", function(){ openPicker("fPhoto"); });
-      $("btnCamera2").addEventListener("click", function(){ openPicker("fPhotoCam"); });
-      $("btnAlbum2").addEventListener("click", function(){ openPicker("fPhoto"); });
+      function openCamera(slot){
+        window.__photoSlot = slot || "front";
+        if (window.__openLiveCamera) { window.__openLiveCamera(window.__photoSlot); return; }
+        openPicker("fPhotoCam");
+      }
+      window.__openCamera = openCamera;
+      $("btnCamera").addEventListener("click", function(){ openCamera("front"); });
+      $("btnAlbum").addEventListener("click", function(){ window.__photoSlot = "front"; openPicker("fPhoto"); });
+      $("btnCamera2").addEventListener("click", function(){ openCamera("front"); });
+      $("btnAlbum2").addEventListener("click", function(){ window.__photoSlot = "front"; openPicker("fPhoto"); });
 
       function handlePhotoFile(file){
         if (!file) return;
@@ -1556,24 +1700,23 @@
           /* iPhone 照片解析度很高，先縮到最長邊 1024 再存，避免 Safari 記憶體不足當掉 */
           try {
             var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            var scale = Math.min(1, 1024 / Math.max(w, h));
+            /* 直幅：橫幅照片中心裁切 3:4 保留臉部，再縮到高 1024 */
+            var cw = w, ch = h;
+            if (w / h > 3 / 4) cw = Math.round(h * 3 / 4); else ch = Math.round(w * 4 / 3);
+            var sx = Math.round((w - cw) / 2), sy = Math.round((h - ch) * 0.42);
+            var scale = Math.min(1, 1024 / ch);
             var cv = document.createElement("canvas");
-            cv.width = Math.max(1, Math.round(w * scale));
-            cv.height = Math.max(1, Math.round(h * scale));
-            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-            photoData = cv.toDataURL("image/jpeg", 0.85);
+            cv.width = Math.max(1, Math.round(cw * scale));
+            cv.height = Math.max(1, Math.round(ch * scale));
+            cv.getContext("2d").drawImage(img, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
+            var data = cv.toDataURL("image/jpeg", 0.85);
           } catch (e) {
-            photoData = url;
+            var data = url;
           }
-          if (url && photoData !== url) { try { URL.revokeObjectURL(url); } catch (e2) {} }
-          photoMetrics = null;
-          $("photoPreview").src = photoData;
-          $("photoEmpty").classList.add("hidden");
-          $("photoHas").classList.remove("hidden");
-          $("photoMetrics").classList.add("hidden");
-          $("err2").textContent = "";
-          /* 拍完／選完自動開始臉部分析，不用再多按一次 */
-          runAnalyze();
+          if (url && data !== url) { try { URL.revokeObjectURL(url); } catch (e2) {} }
+          /* 拍完／選完先預覽確認：使用這張才進分析，返回重拍不覆蓋舊照片 */
+          if (window.__stagePhotoConfirm) { window.__stagePhotoConfirm("front", data); return; }
+          window.__applyFrontPhoto(data);
         };
         img.onerror = function(){
           if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
@@ -1588,6 +1731,18 @@
           reader.readAsDataURL(file);
         }
       }
+      window.__applyFrontPhoto = function(data){
+        photoData = data;
+        photoMetrics = null;
+        $("photoPreview").src = photoData;
+        $("photoEmpty").classList.add("hidden");
+        $("photoHas").classList.remove("hidden");
+        $("photoMetrics").classList.add("hidden");
+        $("err2").textContent = "";
+        runAnalyze();
+      };
+      window.__handlePhotoFile = handlePhotoFile;
+      window.__openPicker = openPicker;
       $("fPhotoCam").addEventListener("change", function(e){
         handlePhotoFile(e.target.files && e.target.files[0]);
       });
@@ -1614,6 +1769,7 @@
             wrap.classList.remove("scanning");
             photoMetrics = analyzePhoto(img);
             showMetrics();
+            if (!photoMetrics.lightOk) $("err2").textContent = window.__lightBlockMessage(photoMetrics);
           }, 1400);
         };
         img.onerror = function(){
@@ -1625,39 +1781,119 @@
       }
       $("btnAnalyze").addEventListener("click", runAnalyze);
 
+      /* 光線把關＋白平衡校準：
+         1) 用臉部外圍/背景的中性亮像素估計光源色溫，避免把正常膚色誤判暖光；
+         2) 太暗或暖色光源直接擋下，不進評分；
+         3) 通過後先白平衡與亮度正規化，再算泛紅等指標；
+         4) 泛紅以紅綠比與泛紅面積判讀，不再用膚色天生的紅色通道差。 */
       function analyzePhoto(img){
-        var S = 120, cv = document.createElement("canvas");
-        cv.width = S; cv.height = S;
+        var W = 144, H = 192, cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
-        /* 置中裁切正方形 */
-        var side = Math.min(img.width, img.height);
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
-        var d = ctx.getImageData(0, 0, S, S).data;
-        /* 臉部中央區域（避開邊緣背景與頭髮）取樣 */
-        var n = 0, sumL = 0, sumRed = 0, hi = 0, lum = [];
-        for (var y = 30; y < 92; y += 2){
-          for (var x = 30; x < 90; x += 2){
-            var i = (y * S + x) * 4;
-            var r = d[i], g = d[i+1], b = d[i+2];
-            var L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            sumL += L; lum.push(L);
-            sumRed += (r - (g + b) / 2);
-            var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            if (L > 205 && (mx - mn) < 42) hi++; /* 高亮低彩度 → 油光反光 */
-            n++;
+        ctx.drawImage(img, 0, 0, W, H);
+        var d = ctx.getImageData(0, 0, W, H).data;
+        function px(x, y){ var i = (y * W + x) * 4; return [d[i], d[i+1], d[i+2]]; }
+        function lum(c){ return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+        function inFace(x, y){
+          var dx = (x - W * 0.5) / (W * 0.36), dy = (y - H * 0.47) / (H * 0.39);
+          return dx * dx + dy * dy <= 1;
+        }
+        var illum = [0,0,0], illumN = 0, frame = [0,0,0], frameN = 0;
+        for (var y = 0; y < H; y += 2){
+          for (var x = 0; x < W; x += 2){
+            var c = px(x, y), L = lum(c), mx = Math.max(c[0],c[1],c[2]), mn = Math.min(c[0],c[1],c[2]);
+            frame[0]+=c[0]; frame[1]+=c[1]; frame[2]+=c[2]; frameN++;
+            /* 光源樣本：臉外、夠亮、低彩度的中性像素（牆面/背景/衣物亮部） */
+            if (!inFace(x,y) && L > 135 && mx > 0 && (mx-mn)/mx < 0.42){
+              illum[0]+=c[0]; illum[1]+=c[1]; illum[2]+=c[2]; illumN++;
+            }
           }
         }
-        var avgL = sumL / n;
-        var mean = avgL, varSum = 0;
-        lum.forEach(function(v){ varSum += (v - mean) * (v - mean); });
-        var sd = Math.sqrt(varSum / n);
+        var illumAvg = illumN >= 40 ? illum.map(function(v){ return v/illumN; }) : null;
+        var frameAvg = frame.map(function(v){ return v/frameN; });
+        var ref = illumAvg || frameAvg;
+        var warmRatio = ref[0] / Math.max(1, ref[2]);
+        var warmDiff = ref[0] - ref[2];
+        var yellowDiff = (ref[0] + ref[1]) / 2 - ref[2];
+        /* 白平衡增益（上限保護，避免把膚色校正到失真） */
+        var target = Math.max(60, lum(ref));
+        function gain(v){ return Math.max(0.70, Math.min(1.22, target / Math.max(1, v))); }
+        var gains = illumAvg ? [gain(ref[0]), gain(ref[1]), gain(ref[2])] : [1,1,1];
+        var n=0, sumL=0, sumRawL=0, hi=0, lums=[], redRatioSum=0, redAreaN=0, skinN=0;
+        var cheekRed=0, cheekN=0, foreRed=0, foreN=0;
+        for (var yy = 0; yy < H; yy += 2){
+          for (var xx = 0; xx < W; xx += 2){
+            if (!inFace(xx,yy)) continue;
+            var raw = px(xx,yy);
+            var c2 = [Math.min(255,raw[0]*gains[0]), Math.min(255,raw[1]*gains[1]), Math.min(255,raw[2]*gains[2])];
+            var L2 = lum(c2), rawL = lum(raw);
+            sumL += L2; sumRawL += rawL; lums.push(L2); n++;
+            var rr = (c2[0]-c2[1]) / Math.max(1, c2[0]+c2[1]);
+            redRatioSum += rr;
+            if (rr > 0.20) redAreaN++;
+            var mx2=Math.max(c2[0],c2[1],c2[2]), mn2=Math.min(c2[0],c2[1],c2[2]);
+            if (L2 > 208 && (mx2-mn2) < 40) hi++;
+            if (c2[0] > 80 && c2[0] > c2[1] && c2[1] >= c2[2] && (mx2-mn2) > 18) skinN++;
+            var nx=xx/W, ny=yy/H;
+            if (ny>0.48 && ny<0.72 && ((nx>0.16&&nx<0.40)||(nx>0.60&&nx<0.84))){ cheekRed+=rr; cheekN++; }
+            if (ny>0.16 && ny<0.34 && nx>0.34 && nx<0.66){ foreRed+=rr; foreN++; }
+          }
+        }
+        var faceL = sumRawL/Math.max(1,n), faceCalL = sumL/Math.max(1,n);
+        var mean = faceCalL, varSum=0;
+        lums.forEach(function(v){ varSum += (v-mean)*(v-mean); });
+        var sd = Math.sqrt(varSum/Math.max(1,n));
+        var redRatio = redRatioSum/Math.max(1,n);
+        var cheekRatio = cheekN ? cheekRed/cheekN : redRatio;
+        var foreRatio = foreN ? foreRed/foreN : redRatio;
+        var redArea = Math.round(redAreaN/Math.max(1,n)*100);
+        var faceFill = Math.round(skinN/Math.max(1,n)*100);
+        var tooDark = faceL < 72 || lum(frameAvg) < 55;
+        var warmLight = warmRatio > 1.30 && warmDiff > 30 && yellowDiff > 24 && (!!illumAvg || warmRatio > 1.55);
+        var overExposed = faceL > 242;
+        var lightOk = !tooDark && !warmLight && !overExposed;
+        var lightIssue = tooDark ? "dark" : warmLight ? "warm" : overExposed ? "bright" : "";
+        var lightLabel = lightOk ? "白光／自然光、光線明亮" :
+          tooDark ? "光線不足" : warmLight ? "暖色光源" : "光線過曝";
         return {
-          bright: clamp((avgL - 40) / 1.9, 3, 100),            /* 越亮越高 */
-          red:    clamp((sumRed / n) * 3.4 + 26, 3, 100),      /* 越高越泛紅 */
-          oil:    clamp((hi / n) * 260, 3, 100),               /* 油光比例 */
-          tex:    clamp(100 - sd * 2.1, 3, 100)                /* 越均勻越高 */
+          bright: clamp((faceCalL - 45) / 1.55, 3, 100),
+          red: clamp((redRatio - 0.07) * 420 + Math.max(0, cheekRatio-foreRatio) * 90, 3, 100),
+          redArea: redArea,
+          oil: clamp((hi/Math.max(1,n)) * 260, 3, 100),
+          tex: clamp(100 - sd * 1.65, 3, 100),
+          faceFill: faceFill,
+          lightOk: lightOk, lightIssue: lightIssue, lightLabel: lightLabel,
+          warmRatio: Math.round(warmRatio*100)/100, faceLuminance: Math.round(faceL)
         };
       }
+      /* 敏感保守判定：單一訊號不判敏感；多訊號同時成立才明顯扣分 */
+      window.__sensitiveScore = function(m, quizDryPenalty){
+        if (!m) return clamp(90 - (quizDryPenalty || 0) * 0.4, 55, 96);
+        var signals = 0;
+        if (m.red >= 62) signals++;
+        if ((m.redArea || 0) >= 22) signals++;
+        if (m.tex <= 52) signals++;
+        if ((quizDryPenalty || 0) >= 13) signals++;
+        var penalty =
+          Math.min(12, Math.max(0, m.red - 58) * 0.28) +
+          Math.min(12, Math.max(0, (m.redArea || 0) - 18) * 0.35) +
+          Math.min(7, Math.max(0, 55 - m.tex) * 0.18) +
+          Math.min(9, (quizDryPenalty || 0) * 0.35);
+        if (signals < 2) return clamp(Math.max(85, 94 - penalty * 0.35), 85, 96);
+        return clamp(94 - penalty, 45, 96);
+      };
+      window.__checkPhotoLight = function(data, cb){
+        var im = new Image();
+        im.onload = function(){ try { cb(analyzePhoto(im)); } catch(e){ cb(null); } };
+        im.onerror = function(){ cb(null); };
+        im.src = data;
+      };
+      window.__lightBlockMessage = function(m){
+        if (!m || m.lightOk) return "";
+        if (m.lightIssue === "warm") return "目前為暖色光源，不可檢測。請到白光、光線明亮處重新拍攝（室內請以白光檢測，不可用暖色光源）。";
+        if (m.lightIssue === "dark") return "目前光線不足，不可檢測。請到白光、光線明亮處重新拍攝（室內請以白光檢測，不可用暖色光源）。";
+        return "目前光線過曝，不可檢測。請避開強光直射，到白光、光線明亮柔和處重新拍攝。";
+      };
       function setBar(barId, valId, v){
         $(barId).style.width = v + "%";
         $(valId).textContent = v;
@@ -1669,11 +1905,15 @@
         setBar("mOil", "vOil", m.oil);
         setBar("mTex", "vTex", m.tex);
         var notes = [];
+        if (!m.lightOk) notes.push(window.__lightBlockMessage(m));
+        if (m.faceFill < 38) notes.push("臉部偏小，請靠近鏡頭讓臉部填滿虛線框後重拍，偵測會更精準");
+        if (m.faceFill > 94) notes.push("臉部太靠近鏡頭，請稍微退後讓整張臉完整落在虛線框內");
         if (m.bright < 45) notes.push("照片中膚色偏暗沉，色斑項目會略為扣分");
-        if (m.red > 62) notes.push("臉部泛紅較明顯，膚質項目會略為扣分");
+        if (m.red > 72 && (m.redArea || 0) >= 22) notes.push("臉頰泛紅分佈較明顯，將與紋理及問卷一起保守判讀敏感");
         if (m.oil > 55) notes.push("T 字與臉頰反光較多、偏出油，黑頭與毛孔項目會略為扣分");
         if (m.tex < 50) notes.push("紋理均勻度偏低，毛孔項目會略為扣分");
-        $("photoNote").textContent = notes.length ? "照片輔助判讀：" + notes.join("；") + "。" : "照片輔助判讀：膚況影像表現穩定，將與問卷一起綜合評分。";
+        $("photoNote").textContent = notes.length ? "光線條件：" + m.lightLabel + "。" + notes.join("；") + "。" :
+          (window.__testType === "quick" ? "照片判讀：膚況影像表現穩定，快速測將只用照片判讀產生報告（免問卷）。" : "照片輔助判讀：膚況影像表現穩定，將與問卷一起綜合評分。");
         $("photoMetrics").classList.remove("hidden");
       }
 
@@ -1712,7 +1952,7 @@
         if (photoMetrics){
           var m = photoMetrics;
           if (m.bright < 45) scores.pigment -= Math.round((45 - m.bright) / 5);
-          if (m.red > 62) scores.skintype -= Math.round((m.red - 62) / 5);
+          if (m.red > 72 && (m.redArea || 0) >= 22) scores.skintype -= Math.round((m.red - 72) / 6);
           if (m.oil > 55){ var od = Math.round((m.oil - 55) / 6); scores.blackhead -= od; scores.pores -= od; }
           if (m.tex < 50) scores.pores -= Math.round((50 - m.tex) / 6);
         }
@@ -1738,7 +1978,19 @@
 
       /* ---------------- 產生報告 ---------------- */
       $("btnReport").addEventListener("click", function(){
-        for (var qi = 0; qi < QUIZ.length; qi++){
+        if (photoMetrics && !photoMetrics.lightOk){
+          showStep(2);
+          $("err2").textContent = window.__lightBlockMessage(photoMetrics);
+          return;
+        }
+        if (window.__testType === "quick"){
+          /* 快速測不須問卷，評分只用照片判讀；沒拍照不能出報告 */
+          if (!photoMetrics){
+            showStep(2);
+            $("err2").textContent = "快速測需先拍照並等分析完成，才能直接產生報告（不用填問卷）。";
+            return;
+          }
+        } else for (var qi = 0; qi < QUIZ.length; qi++){
           if (!document.querySelector('input[name="q' + qi + '"]:checked')){
             $("err3").textContent = "還有題目沒回答：第 " + (qi + 1) + " 題。已幫你捲到那一題，選好後再按一次。";
             var firstInput = document.querySelector('input[name="q' + qi + '"]');
@@ -2122,6 +2374,39 @@
       /* ---------- 評分：雙軌 ---------- */
       function computeScores() {
         var scores = {};
+        if (window.__testType === "quick") {
+          /* 快速測：不須問卷，評分只用照片判讀（無問卷校正）。
+             依照片四指標（明亮度／泛紅／出油光澤／紋理均勻度）推導各項。 */
+          var qm = photoMetrics || { bright: 50, red: 50, oil: 25, tex: 50 };
+          var age = ageYearsOf(null);
+          function over(v, t) { return Math.max(0, v - t); }
+          function under(v, t) { return Math.max(0, t - v); }
+          scores.pigment = clamp(55 + qm.bright * 0.45 - over(qm.red, 70) * 0.15, 28, 100);
+          scores.skintype = clamp(96 - over(qm.red, 62) * 0.35 - under(qm.tex, 55) * 0.35 - under(qm.bright, 40) * 0.2, 28, 100);
+          scores.blackhead = clamp(94 - over(qm.oil, 16) * 0.75 - under(qm.tex, 55) * 0.3, 28, 100);
+          scores.pores = clamp(94 - over(qm.oil, 16) * 0.6 - under(qm.tex, 55) * 0.45, 28, 100);
+          scores.acne = clamp(93 - over(qm.oil, 20) * 0.55 - over(qm.red, 60) * 0.3 - under(qm.tex, 50) * 0.25, 28, 100);
+          scores.darkcircle = clamp(80 + (qm.bright - 50) * 0.28 - over(qm.red, 60) * 0.2 - under(qm.tex, 50) * 0.15, 28, 100);
+          scores.forehead = clamp(90 - under(qm.tex, 55) * 0.5 - over(age, 30) * 0.4, 28, 100);
+          scores.nasolabial = clamp(89 - under(qm.tex, 55) * 0.45 - over(age, 32) * 0.38, 28, 100);
+          scores.sensitive = window.__sensitiveScore(qm, 0);
+          scores.spot = clamp(scores.pigment - 3 + (qm.bright - 50) * 0.08, 28, 100);
+          scores.tone = clamp(scores.pigment * 0.65 + qm.bright * 0.35, 28, 100);
+          scores.wrinkle = clamp((scores.forehead + scores.nasolabial) / 2, 28, 100);
+          var qAvg = function (ids) {
+            var t = 0; ids.forEach(function (id) { t += scores[id]; });
+            return Math.round(t / ids.length);
+          };
+          var qDev = qAvg(DEVICE_IDS), qEx = qAvg(EXISTING_IDS);
+          return {
+            scores: scores,
+            overall: Math.round((qDev + qEx) / 2),
+            deviceOverall: qDev,
+            existingOverall: qEx,
+            usedPhoto: !!photoMetrics,
+            quickNoQuiz: true
+          };
+        }
         DIMS.forEach(function (d) { scores[d.id] = 100; });
         QUIZ.forEach(function (item, qi) {
           var sel = document.querySelector('input[name="q' + qi + '"]:checked');
@@ -2132,14 +2417,16 @@
         if (photoMetrics) {
           var m = photoMetrics;
           if (m.bright < 45) scores.pigment -= Math.round((45 - m.bright) / 5);
-          if (m.red > 62) scores.skintype -= Math.round((m.red - 62) / 5);
+          if (m.red > 72 && (m.redArea || 0) >= 22) scores.skintype -= Math.round((m.red - 72) / 6);
           if (m.oil > 55) { var od = Math.round((m.oil - 55) / 6); scores.blackhead -= od; scores.pores -= od; }
           if (m.tex < 50) scores.pores -= Math.round((50 - m.tex) / 6);
         }
         DIMS.forEach(function (d) { scores[d.id] = clamp(scores[d.id], 28, 100); });
         /* 新增四項：由既有問卷與照片指標推導（AI 估算） */
         var mm = photoMetrics;
-        scores.sensitive = clamp(mm ? scores.skintype * 0.6 + (100 - mm.red) * 0.4 : scores.skintype - 3, 28, 100);
+        var q1 = document.querySelector('input[name="q0"]:checked');
+        var quizDry = q1 ? (QUIZ[0].opts[Number(q1.value)].fx.skintype || 0) : 0;
+        scores.sensitive = window.__sensitiveScore(mm, quizDry);
         scores.spot = clamp(scores.pigment - 3 + (mm ? (mm.bright - 50) * 0.08 : 0), 28, 100);
         scores.tone = clamp(mm ? scores.pigment * 0.65 + mm.bright * 0.35 : scores.pigment + 2, 28, 100);
         scores.wrinkle = clamp((scores.forehead + scores.nasolabial) / 2, 28, 100);
@@ -2288,14 +2575,17 @@
         $("rGrade").textContent = gradeOf(rep.overall);
         $("rSummary").textContent = rep.name + "，你的肌膚目前最需要留意的是「" + ALLMAP[worst[0]].name +
           "」與「" + ALLMAP[worst[1]].name + "」，下方已依分數為你對應夏蒂紗保養品與保養順序。" +
-          (rep.usedPhoto ? "本次評分已納入照片輔助分析。" : "本次僅依問卷評分，下次加上照片分析會更精準。");
+          (rep.testType === "quick"
+            ? "本次為快速測：免問卷，評分只用照片判讀（無問卷校正）；想更完整可做全面測（含問卷）。"
+            : rep.usedPhoto ? "本次評分已納入照片輔助分析與問卷。" : "本次僅依問卷評分，下次加上照片分析會更精準。") +
+            (rep.metrics && rep.metrics.lightLabel ? "拍攝光線：" + rep.metrics.lightLabel + "，已做白平衡校正；本報告為 AI 估算參考，非醫療診斷。" : "");
         $("rMeta").textContent = "REPORT " + rep.id + "・" + fmtTime(rep.time) + (rep.city ? "・" + rep.city : "");
         $("repSummaryRow").innerHTML =
           (rep.photo ? '<img class="face" src="' + rep.photo + '" alt="檢測照片" />' : "") +
           '<div class="who"><b>' + esc(rep.name) + '</b><div>性別：' + esc(rep.gender) +
           "・年齡：" + ageYearsOf(rep) + " 歲・檢測時間：" + fmtTime(rep.time) +
-          "<br />" + (rep.testType === "full" ? "全面測（正臉＋左右臉" + (rep.sideCount ? "，已收側臉 " + rep.sideCount + " 張" : "") + "）" : "快速測（正臉）") +
-          (rep.usedPhoto ? "・含照片輔助分析" : "・僅問卷評分") + "</div></div>" +
+          "<br />" + (rep.testType === "full" ? "全面測（正臉＋左右臉＋問卷" + (rep.sideCount ? "，已收側臉 " + rep.sideCount + " 張" : "") + "）" : "快速測（正臉・免問卷）") +
+          (rep.testType === "quick" ? "・照片判讀" : rep.usedPhoto ? "・含照片輔助分析" : "・僅問卷評分") + "</div></div>" +
           '<div class="dual"><span>儀器八項 <b>' + (rep.deviceOverall != null ? rep.deviceOverall : "–") +
           '</b> 分</span><span>現有八項 <b>' + (rep.existingOverall != null ? rep.existingOverall : "–") + "</b> 分</span></div>";
         $("topFocus").innerHTML = "<h3>護膚重點</h3>" + worst.map(function (id, i) {
@@ -2430,9 +2720,9 @@
         if (rep.birthYear) lines.push("出生年月：" + rep.birthYear + "/" + rep.birthMonth);
         if (rep.phone) lines.push("手機：" + rep.phone);
         if (rep.email) lines.push("郵箱：" + rep.email);
-        lines.push("檢測類型：" + (rep.testType === "full" ? "全面測（正臉＋左右臉，側臉僅供參考）" : "快速測（正臉）"));
+        lines.push("檢測類型：" + (rep.testType === "full" ? "全面測（正臉＋左右臉＋問卷，側臉僅供參考）" : "快速測（正臉・免問卷，照片判讀）"));
         lines.push("綜合評分：" + rep.overall + " 分（" + gradeOf(rep.overall) + "）" +
-          (rep.usedPhoto ? "（含照片輔助分析）" : "（僅問卷評分）"));
+          (rep.testType === "quick" ? "（快速測免問卷，照片判讀）" : rep.usedPhoto ? "（含照片輔助分析與問卷）" : "（僅問卷評分）"));
         lines.push("儀器八項平均：" + (rep.deviceOverall != null ? rep.deviceOverall : "–") +
           " 分　現有八項平均：" + (rep.existingOverall != null ? rep.existingOverall : "–") + " 分");
         lines.push("---- 儀器八項（AI 估算，非儀器實測） ----");
@@ -2448,7 +2738,7 @@
           var p = PRODUCTS[code];
           lines.push(code + " " + p.name + "（" + p.spec + "）・" + p.tags.join("、"));
         });
-        lines.push("本報告為問卷與照片的初步膚況評估，新增項目為 AI 估算，僅供保養參考，非醫療診斷。");
+        lines.push("本報告為照片判讀的初步膚況評估（全面測另含問卷；快速測免問卷），新增項目為 AI 估算，僅供保養參考，非醫療診斷。");
         return lines.join("\n");
       }
       function renderAdmin() {
@@ -2493,7 +2783,7 @@
             (r.photo ? '<img class="thumb" src="' + r.photo + '" alt="' + esc(r.name) + ' 的檢測照片" />' : "") +
             '<div class="who"><b>' + esc(r.name) + "</b><div>" + fmtTime(r.time) + "・" + ageYearsOf(r) + " 歲・" +
             esc(r.gender) + "・" + esc(r.city) + "・" + esc(r.store) + "・" +
-            (r.testType === "full" ? "全面測" : "快速測") + (r.usedPhoto ? "・含照片分析" : "・僅問卷") + "</div></div>" +
+            (r.testType === "full" ? "全面測（含問卷）" : "快速測（免問卷）") + (r.testType === "quick" ? "・照片判讀" : r.usedPhoto ? "・含照片分析" : "・僅問卷") + "</div></div>" +
             '<div class="osc">' + r.overall + '<span style="font-size:12px;"> 分</span></div>' +
             '<button class="btn" data-view="' + r.id + '">看完整報告</button>' +
             '<div class="mini">最需留意：' + worst.map(function (w) { return ALLMAP[w].name + " " + r.scores[w]; }).join("、") +
@@ -2633,7 +2923,25 @@
         $("typeQuick").setAttribute("aria-pressed", String(t === "quick"));
         $("typeFull").setAttribute("aria-pressed", String(t === "full"));
         $("sideArea").classList.toggle("hidden", t !== "full");
+        var quick = t === "quick";
+        /* 步驟指示：快速測只有 3 步（基本資料→拍照分析→檢測報告），全面測 4 步含問卷 */
+        Array.prototype.forEach.call(document.querySelectorAll(".steps"), function (row) {
+          var spans = row.querySelectorAll("span");
+          if (spans.length >= 4) {
+            spans[2].style.display = quick ? "none" : "";
+            spans[3].textContent = (quick ? "3" : "4") + " 檢測報告";
+          }
+        });
+        $("toStep3").textContent = quick ? "產生我的檢測報告 →" : "下一步：膚況問卷 →";
+        $("step2Sub").textContent = quick
+          ? "快速測不須填問卷：拍好正臉照片後直接分析產生報告，評分只用照片判讀。"
+          : "全面測：正臉＋左右臉拍照，再填膚況問卷，照片指標結合問卷一起評分，結果更貼近你的實際膚況。";
+        $("step2Note").textContent = quick
+          ? "快速測需先拍照，照片分析完成後按「產生我的檢測報告」即可，不用填問卷。"
+          : "沒有照片也可以繼續，只用問卷評分；但加上照片分析，報告會更精準。";
+        $("err2").textContent = "";
       }
+      setTestType("quick");
       $("typeQuick").addEventListener("click", function () { setTestType("quick"); });
       $("typeFull").addEventListener("click", function () { setTestType("full"); });
       ["btnCamera", "btnAlbum", "btnCamera2", "btnAlbum2"].forEach(function (id) {
@@ -2641,12 +2949,23 @@
       });
       function openSide(slot) {
         window.__photoSlot = slot;
+        if (window.__openLiveCamera) { window.__openLiveCamera(slot); return; }
         var el = $("fPhotoCam");
         try { el.value = ""; } catch (e) {}
         el.click();
       }
       $("btnSideLeft").addEventListener("click", function () { openSide("left"); });
       $("btnSideRight").addEventListener("click", function () { openSide("right"); });
+      window.__applySidePhoto = function (slot, data) {
+        window.__sidePhotos[slot] = data;
+        var imgEl = $(slot === "left" ? "sideLeftImg" : "sideRightImg");
+        imgEl.src = data;
+        imgEl.classList.remove("hidden");
+        $("sideNote").textContent = "已收到" + (slot === "left" ? "左臉" : "右臉") +
+          "照片（僅供美容師參考，評分以正臉與問卷為主）。" +
+          (window.__sidePhotos.left && window.__sidePhotos.right ? "左右臉都齊了，可以往下做問卷。" : "");
+        $("err2").textContent = "";
+      };
       window.__handleSidePhoto = function (file, slot) {
         if (file.type && file.type.indexOf("image/") !== 0) {
           $("sideNote").textContent = "選到的不是照片，請重新拍側臉照片。";
@@ -2658,21 +2977,19 @@
           var data = url;
           try {
             var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            var scale = Math.min(1, 1024 / Math.max(w, h));
+            /* 直幅：橫幅照片中心裁切 3:4 保留臉部，再縮到高 1024 */
+            var cw = w, ch = h;
+            if (w / h > 3 / 4) cw = Math.round(h * 3 / 4); else ch = Math.round(w * 4 / 3);
+            var sx = Math.round((w - cw) / 2), sy = Math.round((h - ch) * 0.42);
+            var scale = Math.min(1, 1024 / ch);
             var cv = document.createElement("canvas");
-            cv.width = Math.max(1, Math.round(w * scale));
-            cv.height = Math.max(1, Math.round(h * scale));
-            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            cv.width = Math.max(1, Math.round(cw * scale));
+            cv.height = Math.max(1, Math.round(ch * scale));
+            cv.getContext("2d").drawImage(img, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
             data = cv.toDataURL("image/jpeg", 0.85);
           } catch (e) { /* 用原圖網址 */ }
-          window.__sidePhotos[slot] = data;
-          var imgEl = $(slot === "left" ? "sideLeftImg" : "sideRightImg");
-          imgEl.src = data;
-          imgEl.classList.remove("hidden");
-          $("sideNote").textContent = "已收到" + (slot === "left" ? "左臉" : "右臉") +
-            "照片（僅供美容師參考，評分以正臉與問卷為主）。" +
-            (window.__sidePhotos.left && window.__sidePhotos.right ? "左右臉都齊了，可以往下做問卷。" : "");
-          $("err2").textContent = "";
+          if (window.__stagePhotoConfirm) { window.__stagePhotoConfirm(slot, data); return; }
+          window.__applySidePhoto(slot, data);
         };
         img.onerror = function () {
           $("sideNote").textContent = "側臉照片讀不出來，請重新拍一張。";
@@ -2693,6 +3010,258 @@
         $("sideNote").textContent = "";
         setTestType("quick");
       });
+    </script>
+
+    <script>
+      /* ---------- 即時相機：虛線人臉框＋5 秒倒數自動拍攝 ----------
+         正臉（快速測／全面測）與左右臉（全面測）共用；權限被拒或
+         不支援 getUserMedia 時，保留系統相機（capture=user）與相簿備援。 */
+      (function(){
+        function $(id){ return document.getElementById(id); }
+        var panel = $("liveCam"), video = $("liveVideo"), hint = $("liveCamHint"),
+            title = $("liveCamTitle"), countEl = $("countNum"), errEl = $("liveCamErr");
+        if (!panel || !video) return;
+        var stream = null, slot = "front", countTimer = null, counting = false, opening = false;
+        var SLOT_INFO = {
+          front: { title:"正臉拍攝", hint:"請靠近鏡頭，讓臉部填滿虛線框，眼睛與下巴對齊虛線後開始倒數", cx:150, rx:104 },
+          left:  { title:"左臉拍攝", hint:"請向左轉頭露出左臉，靠近鏡頭讓臉部填滿虛線框後開始倒數", cx:168, rx:78 },
+          right: { title:"右臉拍攝", hint:"請向右轉頭露出右臉，靠近鏡頭讓臉部填滿虛線框後開始倒數", cx:132, rx:78 }
+        };
+        function isLandscapePhone(){
+          return !!(window.matchMedia && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches);
+        }
+        function syncOrientation(){
+          panel.classList.toggle("landscape", isLandscapePhone());
+        }
+        window.addEventListener("resize", syncOrientation);
+        window.addEventListener("orientationchange", syncOrientation);
+        function setBtns(mode){
+          /* mode: live | counting | fallback */
+          $("btnCountdown").hidden = mode !== "live";
+          $("btnSnapNow").hidden = mode !== "live";
+          $("btnCancelCount").hidden = mode !== "counting";
+          $("btnCloseCam").hidden = mode === "fallback";
+          $("btnNativeCam").hidden = mode !== "fallback";
+          $("btnLiveAlbum").hidden = mode !== "fallback";
+        }
+        function stopStream(){
+          if (stream){ stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); stream = null; }
+          try { video.srcObject = null; } catch(e){}
+        }
+        function cancelCountdown(){
+          if (countTimer){ clearInterval(countTimer); countTimer = null; }
+          counting = false;
+          countEl.hidden = true;
+          if (stream) setBtns("live");
+        }
+        function closeCam(){
+          cancelCountdown();
+          stopStream();
+          panel.hidden = true;
+          errEl.textContent = "";
+        }
+        window.__closeLiveCamera = closeCam;
+        function showFallback(msg){
+          cancelCountdown();
+          stopStream();
+          panel.hidden = false;
+          errEl.textContent = msg;
+          hint.textContent = "相機即時預覽無法使用，請改用系統相機拍攝，或從相簿選擇照片。";
+          setBtns("fallback");
+          panel.scrollIntoView({ behavior:"smooth", block:"center" });
+        }
+        function applySlot(s){
+          slot = SLOT_INFO[s] ? s : "front";
+          var info = SLOT_INFO[slot];
+          title.textContent = info.title + (window.__testType === "full" ? "（全面測 " + (slot === "front" ? "1" : slot === "left" ? "2" : "3") + "/3）" : "");
+          hint.textContent = info.hint;
+          var ell = $("faceEllipse");
+          ell.setAttribute("cx", info.cx); ell.setAttribute("rx", info.rx); ell.setAttribute("ry", slot === "front" ? 140 : 132);
+          $("eyeLine").setAttribute("x1", info.cx - info.rx + 10);
+          $("eyeLine").setAttribute("x2", info.cx + info.rx - 10);
+          $("chinLine").setAttribute("x1", info.cx - info.rx + 30);
+          $("chinLine").setAttribute("x2", info.cx + info.rx - 30);
+          $("eyeLabel").setAttribute("x", info.cx);
+          $("chinLabel").setAttribute("x", info.cx);
+        }
+        window.__openLiveCamera = function(s){
+          if (opening) return;
+          applySlot(s);
+          syncOrientation();
+          window.__photoSlot = slot;
+          errEl.textContent = "";
+          panel.hidden = false;
+          panel.scrollIntoView({ behavior:"smooth", block:"center" });
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            showFallback("這台裝置或瀏覽器不支援即時相機預覽。");
+            return;
+          }
+          opening = true;
+          setBtns("live");
+          $("btnCountdown").disabled = true;
+          $("btnSnapNow").disabled = true;
+          hint.textContent = "相機開啟中，請允許使用前鏡頭…";
+          navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 } },
+            audio: false
+          }).then(function(st){
+            opening = false;
+            stream = st;
+            video.muted = true;
+            video.setAttribute("playsinline", "");
+            video.setAttribute("webkit-playsinline", "");
+            video.srcObject = st;
+            var pr = video.play();
+            if (pr && pr.catch) pr.catch(function(){});
+            /* 畫面真正就緒（有影像尺寸）才啟用拍攝，避免按了沒反應 */
+            function camReady(){
+              if (!video.videoWidth) return;
+              $("btnCountdown").disabled = false;
+              $("btnSnapNow").disabled = false;
+              hint.textContent = SLOT_INFO[slot].hint;
+            }
+            video.addEventListener("loadeddata", camReady);
+            video.addEventListener("playing", camReady);
+            camReady();
+            setBtns("live");
+          }).catch(function(err){
+            opening = false;
+            var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+            showFallback(denied
+              ? "相機權限未開啟，無法使用即時預覽與倒數拍攝。請在瀏覽器設定允許相機，或改用下方備援方式。"
+              : "相機開啟失敗，無法使用即時預覽與倒數拍攝，請改用下方備援方式。");
+          });
+        };
+        function capture(){
+          if (!stream || !video.videoWidth){
+            errEl.textContent = "相機畫面尚未就緒，請稍等一下再拍。";
+            return;
+          }
+          var vw = video.videoWidth, vh = video.videoHeight;
+          /* 直幅擷取：中心裁切 3:4（臉部在畫面中央），輸出高>寬 */
+          var target = 3 / 4, cw = vw, ch = vh;
+          if (vw / vh > target) cw = Math.round(vh * target); else ch = Math.round(vw / target);
+          var sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) * 0.42);
+          var scale = Math.min(1, 1024 / ch);
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(cw * scale));
+          cv.height = Math.max(1, Math.round(ch * scale));
+          var ctx = cv.getContext("2d");
+          /* 預覽為鏡像，擷取同步鏡像，臉部方向與預覽一致 */
+          ctx.translate(cv.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
+          var doneSlot = slot;
+          function deliver(blob){
+            if (!blob){ errEl.textContent = "拍攝失敗，請再試一次。"; return; }
+            var file;
+            try { file = new File([blob], "skin-" + doneSlot + ".jpg", { type: "image/jpeg" }); }
+            catch(e){ file = blob; }
+            closeCam();
+            if (doneSlot === "front"){
+              if (window.__handlePhotoFile) window.__handlePhotoFile(file);
+            } else if (window.__handleSidePhoto){
+              window.__handleSidePhoto(file, doneSlot);
+              window.__photoSlot = "front";
+            }
+          }
+          if (cv.toBlob) cv.toBlob(deliver, "image/jpeg", 0.85);
+          else {
+            var dataUrl = cv.toDataURL("image/jpeg", 0.85);
+            var bin = atob(dataUrl.split(",")[1]), arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            deliver(new Blob([arr], { type: "image/jpeg" }));
+          }
+        }
+        $("btnCountdown").addEventListener("click", function(){
+          if (isLandscapePhone()){ errEl.textContent = "請直握手機拍攝（直幅），臉部才能完整對齊虛線框。"; return; }
+          if (!stream || counting) return;
+          counting = true;
+          errEl.textContent = "";
+          setBtns("counting");
+          var n = 5;
+          countEl.textContent = n;
+          countEl.hidden = false;
+          hint.textContent = "倒數中，請保持臉部在虛線框內、不要移動…";
+          countTimer = setInterval(function(){
+            n -= 1;
+            if (n <= 0){
+              cancelCountdown();
+              capture();
+            } else {
+              countEl.textContent = n;
+            }
+          }, 1000);
+        });
+        $("btnCancelCount").addEventListener("click", function(){
+          cancelCountdown();
+          hint.textContent = SLOT_INFO[slot].hint;
+        });
+        $("btnSnapNow").addEventListener("click", function(){
+          if (isLandscapePhone()){ errEl.textContent = "請直握手機拍攝（直幅），臉部才能完整對齊虛線框。"; return; }
+          cancelCountdown(); capture();
+        });
+        $("btnCloseCam").addEventListener("click", closeCam);
+        $("btnNativeCam").addEventListener("click", function(){
+          var s = slot; closeCam(); window.__photoSlot = s;
+          if (window.__openPicker) window.__openPicker("fPhotoCam");
+        });
+        $("btnLiveAlbum").addEventListener("click", function(){
+          var s = slot; closeCam(); window.__photoSlot = s;
+          if (window.__openPicker) window.__openPicker("fPhoto");
+        });
+        /* ---------- 拍完預覽確認：使用這張／返回重拍／相簿重選 ---------- */
+        var confirmPanel = $("photoConfirm"), pending = null;
+        var SLOT_LABEL = { front:"正臉", left:"左臉", right:"右臉" };
+        function hideConfirm(){ pending = null; if (confirmPanel) confirmPanel.hidden = true; }
+        window.__stagePhotoConfirm = function(s, data){
+          pending = { slot: SLOT_LABEL[s] ? s : "front", data: data };
+          closeCam();
+          $("confirmTitle").textContent = SLOT_LABEL[pending.slot] + "照片預覽";
+          $("confirmImg").src = data;
+          $("btnUsePhoto").disabled = true;
+          $("confirmHint").textContent = "正在偵測光線（白光／暖色光源與亮度）…";
+          confirmPanel.hidden = false;
+          confirmPanel.scrollIntoView({ behavior:"smooth", block:"center" });
+          if (window.__checkPhotoLight) window.__checkPhotoLight(data, function(m){
+            if (!pending || pending.data !== data) return;
+            if (m && !m.lightOk){
+              $("btnUsePhoto").disabled = true;
+              $("confirmHint").textContent = "⚠ " + window.__lightBlockMessage(m) + "請按「返回重拍」。";
+              return;
+            }
+            $("btnUsePhoto").disabled = false;
+            $("confirmHint").textContent = "光線條件：" + (m ? m.lightLabel : "白光／自然光") + "。" +
+              (m && m.faceFill < 38 ? "臉部偏小，請靠近鏡頭讓臉部填滿虛線框後重拍，會更精準；" : "") +
+              (m && m.faceFill > 94 ? "臉部太靠近，請稍微退後讓整張臉完整落在虛線框內；" : "") +
+              "確認臉部清楚後按「使用這張」；不滿意可返回重拍。";
+          });
+          else $("btnUsePhoto").disabled = false;
+        };
+        $("btnUsePhoto").addEventListener("click", function(){
+          if (!pending) return;
+          var p = pending; hideConfirm();
+          if (p.slot === "front"){ if (window.__applyFrontPhoto) window.__applyFrontPhoto(p.data); }
+          else if (window.__applySidePhoto) window.__applySidePhoto(p.slot, p.data);
+        });
+        $("btnRetake").addEventListener("click", function(){
+          if (!pending) return;
+          var s = pending.slot; hideConfirm();
+          window.__openLiveCamera(s);
+        });
+        $("btnReselect").addEventListener("click", function(){
+          if (!pending) return;
+          var s = pending.slot; hideConfirm();
+          window.__photoSlot = s;
+          if (window.__openPicker) window.__openPicker("fPhoto");
+        });
+        $("btnCancelConfirm").addEventListener("click", hideConfirm);
+        ["backTo1", "toStep3", "btnAgain", "typeQuick", "typeFull"].forEach(function(id){
+          var el = $(id);
+          if (el) el.addEventListener("click", function(){ closeCam(); hideConfirm(); });
+        });
+        window.addEventListener("pagehide", closeCam);
+      })();
     </script>
     <script>
 //---------------------------------------------------------------------
@@ -5257,14 +5826,27 @@ var qrcode = function() {
          ============================================================ */
       var SUPABASE_URL = "https://vdjsgowvqwbarxgcapza.supabase.co";
       var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3uZKAgihLTJG0MUhmHTvig_KpOUeSfo";
+      /* ============================================================
+         信箱驗證碼兩道登入開關：
+         false（目前）：登入只驗密碼直接進入（Supabase 自訂 SMTP 尚未接通，
+                        內建寄信每小時僅 2 封且信中無驗證碼，先關閉避免會員被鎖在門外）。
+         true：密碼正確後再寄 6 位數信箱驗證碼，輸入正確才進入（兩道驗證）。
+         SMTP 接通並實測收到驗證碼後，把 false 改成 true 重新部署即可啟用，
+         驗證碼相關程式皆保留，不需再改其他地方。
+         ============================================================ */
+      var OTP_LOGIN_ENABLED = false;
 
       (function () {
         var SESSION_KEY = "xiadisha.skin.member.session.v1";
+        var OTP_VERIFIED_KEY = "xiadisha.skin.otp.verified.v1";
         var mode = "login";
         var session = null;
         var profile = null;
         var members = [];
         var busy = false;
+        var otpEmail = "";
+        var otpLastSentAt = 0;
+        var otpCooldownTimer = null;
 
         function $(id) { return document.getElementById(id); }
         function isConfigured(url, key) {
@@ -5278,11 +5860,15 @@ var qrcode = function() {
           if (input.recovery) return "recovery";
           if (!input.session) return "auth";
           if (!input.profile) return "loading";
-          return input.profile.approved ? "approved" : "pending";
+          if (!input.profile.approved) return "pending";
+          /* OTP_LOGIN_ENABLED=false 時只驗密碼直接進入；true 時密碼加信箱驗證碼兩道都要 */
+          if (input.otpEnabled === false) return "approved";
+          return input.otpVerified ? "approved" : "otp";
         }
         window.SkinMemberGate = {
           isConfigured: isConfigured,
-          resolveMemberView: resolveMemberView
+          resolveMemberView: resolveMemberView,
+          otpLoginEnabled: OTP_LOGIN_ENABLED
         };
 
         function configured() { return isConfigured(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY); }
@@ -5298,7 +5884,8 @@ var qrcode = function() {
           el.className = "member-msg" + (kind ? " " + kind : "");
         }
         function showOnly(id) {
-          ["memberConfig", "memberLoading", "memberAuth", "memberPending", "memberRecovery"].forEach(function (x) {
+          window.__skinIsReviewer = false;
+          ["memberConfig", "memberLoading", "memberAuth", "memberPending", "memberRecovery", "memberOtp"].forEach(function (x) {
             $(x).hidden = x !== id;
           });
           $("memberGate").hidden = false;
@@ -5313,6 +5900,10 @@ var qrcode = function() {
           } else if (view === "recovery") {
             $("memberStatus").textContent = "重設密碼";
             showOnly("memberRecovery");
+          } else if (view === "otp") {
+            $("memberStatus").textContent = "信箱驗證";
+            $("memberOtpEmail").textContent = otpEmail ? "驗證碼寄送至：" + otpEmail : "";
+            showOnly("memberOtp");
           } else if (view === "pending") {
             $("memberStatus").textContent = "等待開通";
             $("memberPendingEmail").textContent = profile && profile.email ? "目前帳號：" + profile.email : "";
@@ -5327,17 +5918,25 @@ var qrcode = function() {
         }
         function roleLabel(p) {
           if (!p) return "";
-          if (p.is_owner) return "擁有人・開通者";
+          if (p.is_owner) return "擁有人";
+          if (p.is_reviewer) return "小編（審核人員）";
           if (p.is_approver) return "開通者";
           return p.approved ? "已開通會員" : "待開通";
+        }
+        function canReviewMembers() {
+          return !!(profile && profile.approved && (profile.is_owner || profile.is_reviewer));
         }
         function showApp() {
           $("memberGate").hidden = true;
           document.body.classList.remove("auth-locked");
           $("memberBar").hidden = false;
           $("memberWho").textContent = profile.email + "（" + roleLabel(profile) + "）";
-          $("memberAdminOpen").hidden = !profile.is_owner;
-          if (!profile.is_owner) $("memberAdmin").hidden = true;
+          /* 擁有人：會員管理；小編（審核人員）：只開會員審核，不能進後台看客戶報告 */
+          window.__skinIsReviewer = !!profile.is_reviewer && !profile.is_owner;
+          $("memberAdminOpen").hidden = !canReviewMembers();
+          $("memberAdminOpen").textContent = profile.is_owner ? "會員管理" : "會員審核";
+          $("memberAdminTitle").textContent = profile.is_owner ? "會員管理" : "會員審核";
+          if (!canReviewMembers()) $("memberAdmin").hidden = true;
           if (window.__applySkinAdminAccess) window.__applySkinAdminAccess(!!profile.is_owner);
           setMsg("");
           window.scrollTo(0, 0);
@@ -5374,7 +5973,10 @@ var qrcode = function() {
           if (lower.indexOf("user already registered") !== -1 || lower.indexOf("already been registered") !== -1) return "這個 Email 已註冊，請改用登入。";
           if (lower.indexOf("password should be") !== -1 || lower.indexOf("weak password") !== -1) return "密碼太短，請至少輸入 6 個字元。";
           if (lower.indexOf("email not confirmed") !== -1) return "Email 尚未確認，請先到信箱點確認信，或請站長關閉 Confirm email。";
-          if (lower.indexOf("rate limit") !== -1 || lower.indexOf("too many") !== -1) return "操作太頻繁，請稍等一下再試。";
+          if (lower.indexOf("token has expired") !== -1 || lower.indexOf("otp") !== -1 || lower.indexOf("invalid token") !== -1) {
+            return "驗證碼不正確或已逾時，請重新輸入；若已逾時，請按「重新傳送驗證碼」。";
+          }
+          if (lower.indexOf("rate limit") !== -1 || lower.indexOf("too many") !== -1) return "操作太頻繁或寄信額度已達上限，請稍等一下再試。";
           if (lower.indexOf("does not exist") !== -1 || lower.indexOf("could not find") !== -1 || lower.indexOf("schema cache") !== -1) {
             return "後台尚未完成建置，請站長先執行 supabase-setup.sql。";
           }
@@ -5432,6 +6034,8 @@ var qrcode = function() {
           return rpc("get_my_skin_member_profile", {}).then(function (rows) {
             if (!rows || !rows.length) throw new Error("找不到會員資料，請聯絡開通者。");
             profile = rows[0];
+            /* 遷移 SQL 執行前 is_reviewer 欄位不存在，容錯為 false，不影響登入 */
+            profile.is_reviewer = !!profile.is_reviewer;
             return profile;
           }).catch(function (err) {
             if (!retried && err.status === 401 && session && session.refresh_token) {
@@ -5440,12 +6044,83 @@ var qrcode = function() {
             throw err;
           });
         }
+        function otpVerifiedFor(email) {
+          try {
+            return !!email && sessionStorage.getItem(OTP_VERIFIED_KEY) === String(email).toLowerCase();
+          } catch (e) { return false; }
+        }
+        function markOtpVerified(email) {
+          try { sessionStorage.setItem(OTP_VERIFIED_KEY, String(email || "").toLowerCase()); } catch (e) {}
+        }
+        function clearOtpVerified() {
+          try { sessionStorage.removeItem(OTP_VERIFIED_KEY); } catch (e) {}
+        }
+        function updateOtpResendBtn() {
+          var btn = $("memberOtpResend");
+          if (!btn) return;
+          var remain = Math.ceil((otpLastSentAt + 60000 - Date.now()) / 1000);
+          if (remain > 0) {
+            btn.disabled = true;
+            btn.textContent = "重新傳送驗證碼（" + remain + " 秒後可重寄）";
+          } else {
+            btn.disabled = busy;
+            btn.textContent = "重新傳送驗證碼";
+            if (otpCooldownTimer) { clearInterval(otpCooldownTimer); otpCooldownTimer = null; }
+          }
+        }
+        function startOtpCooldown() {
+          otpLastSentAt = Date.now();
+          try { sessionStorage.setItem(OTP_VERIFIED_KEY + ".sent", otpEmail + "|" + otpLastSentAt); } catch (e) {}
+          updateOtpResendBtn();
+          if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+          otpCooldownTimer = setInterval(updateOtpResendBtn, 500);
+        }
+        function sendOtpCode() {
+          /* Supabase Auth email OTP：signInWithOtp({ email, options:{ shouldCreateUser:false } }) */
+          return request("/auth/v1/otp", {
+            body: { email: otpEmail, create_user: false }
+          }).then(function () {
+            startOtpCooldown();
+          });
+        }
+        function beginOtpChallenge(email, autoSend) {
+          if (!OTP_LOGIN_ENABLED) { enterByProfile(); return Promise.resolve(); }
+          otpEmail = String(email || "").trim().toLowerCase();
+          showGate("otp");
+          $("memberOtpCode").value = "";
+          updateOtpResendBtn();
+          if (!autoSend) return Promise.resolve();
+          /* 同分頁 60 秒內已寄過（例如重新整理）就不重寄，保護寄信額度 */
+          try {
+            var sentRaw = sessionStorage.getItem(OTP_VERIFIED_KEY + ".sent") || "";
+            var sentParts = sentRaw.split("|");
+            if (sentParts[0] === otpEmail && Date.now() - Number(sentParts[1] || 0) < 60000) {
+              otpLastSentAt = Number(sentParts[1]);
+              updateOtpResendBtn();
+              if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+              otpCooldownTimer = setInterval(updateOtpResendBtn, 500);
+              setMsg("驗證碼已寄到 " + otpEmail + "，請輸入 6 位數驗證碼完成登入。", "ok");
+              return Promise.resolve();
+            }
+          } catch (e) {}
+          setMsg("密碼正確，正在傳送驗證碼到你的信箱…");
+          return sendOtpCode().then(function () {
+            setMsg("驗證碼已寄到 " + otpEmail + "，請輸入 6 位數驗證碼完成登入。", "ok");
+            $("memberOtpCode").focus();
+          }).catch(function (err) {
+            startOtpCooldown();
+            setMsg("驗證碼寄送失敗：" + friendlyError(err) + " 請稍候按「重新傳送驗證碼」。", "error");
+          });
+        }
         function enterByProfile() {
           var view = resolveMemberView({
-            configured: configured(), recovery: false, session: session, profile: profile
+            configured: configured(), recovery: false, session: session, profile: profile,
+            otpEnabled: OTP_LOGIN_ENABLED,
+            otpVerified: profile ? otpVerifiedFor(profile.email) : false
           });
           if (view === "approved") showApp();
-          else showGate(view);
+          else if (view === "otp") beginOtpChallenge(profile.email, true);
+          else { showGate(view); setMsg(""); }
         }
         function loadProfileAndEnter(message) {
           showGate("loading");
@@ -5474,10 +6149,11 @@ var qrcode = function() {
         }
         function setBusy(next) {
           busy = next;
-          ["memberSubmit", "memberForgot", "memberCheck", "memberPendingLogout", "memberRecoverySubmit"].forEach(function (id) {
+          ["memberSubmit", "memberForgot", "memberCheck", "memberPendingLogout", "memberRecoverySubmit", "memberOtpSubmit"].forEach(function (id) {
             var el = $(id);
             if (el) el.disabled = busy;
           });
+          updateOtpResendBtn();
         }
         function validEmailPassword(email, password) {
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "請輸入正確的 Email。";
@@ -5554,6 +6230,9 @@ var qrcode = function() {
 
         function logout() {
           var token = session && session.access_token;
+          clearOtpVerified();
+          otpEmail = "";
+          window.__skinIsReviewer = false;
           saveSession(null);
           profile = null;
           members = [];
@@ -5570,6 +6249,46 @@ var qrcode = function() {
         }
         $("memberLogout").addEventListener("click", logout);
         $("memberPendingLogout").addEventListener("click", logout);
+        $("memberOtpForm").addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (busy || !configured() || !otpEmail) return;
+          var code = $("memberOtpCode").value.trim();
+          if (!/^\d{6}$/.test(code)) {
+            setMsg("請輸入信箱收到的 6 位數驗證碼。", "error");
+            $("memberOtpCode").focus();
+            return;
+          }
+          setBusy(true);
+          setMsg("正在驗證…");
+          /* verifyOtp({ email, token, type:"email" }) */
+          request("/auth/v1/verify", {
+            body: { email: otpEmail, token: code, type: "email" }
+          }).then(function (data) {
+            var next = normalizeSession(data);
+            if (!next) throw new Error("驗證碼不正確或已逾時，請重新輸入或重寄。");
+            saveSession(next);
+            markOtpVerified(otpEmail);
+            return loadProfileAndEnter("驗證成功，歡迎回來。");
+          }).catch(function (err) {
+            $("memberOtpCode").value = "";
+            setMsg(friendlyError(err, "驗證碼不正確或已逾時，請重新輸入或重寄。"), "error");
+            $("memberOtpCode").focus();
+          }).finally(function () { setBusy(false); });
+        });
+        $("memberOtpResend").addEventListener("click", function () {
+          if (busy || !configured() || !otpEmail) return;
+          if (Date.now() - otpLastSentAt < 60000) { updateOtpResendBtn(); return; }
+          setBusy(true);
+          setMsg("正在重新傳送驗證碼…");
+          sendOtpCode().then(function () {
+            setMsg("新的驗證碼已寄到 " + otpEmail + "，請輸入最新一封的 6 位數驗證碼。", "ok");
+            $("memberOtpCode").focus();
+          }).catch(function (err) {
+            startOtpCooldown();
+            setMsg("驗證碼寄送失敗：" + friendlyError(err), "error");
+          }).finally(function () { setBusy(false); });
+        });
+        $("memberOtpLogout").addEventListener("click", logout);
         $("memberCheck").addEventListener("click", function () {
           if (busy) return;
           setBusy(true);
@@ -5585,10 +6304,12 @@ var qrcode = function() {
           });
         }
         function renderMembers() {
-          if (!profile || !profile.is_owner) { $("memberAdmin").hidden = true; return; }
-          var approverCount = members.filter(function (m) { return m.is_approver; }).length;
-          $("memberAdminSummary").textContent =
-            "擁有人／開通者 " + approverCount + "／3 位。前三位註冊者自動成為擁有人；擁有人能開通／停用會員。";
+          if (!canReviewMembers()) { $("memberAdmin").hidden = true; return; }
+          var ownerCount = members.filter(function (m) { return m.is_owner; }).length;
+          var reviewerCount = members.filter(function (m) { return m.is_reviewer; }).length;
+          $("memberAdminSummary").textContent = profile.is_owner
+            ? "擁有人 " + ownerCount + "／3 位・小編（審核人員）" + reviewerCount + "／2 位。小編（審核人員）只能開通／停用會員，不能進後台看客戶報告；由擁有人指定或取消小編授權。"
+            : "小編（審核人員）" + reviewerCount + "／2 位。你只能開通／停用會員，不能進後台看客戶報告。";
           if (!members.length) {
             $("memberList").innerHTML = "<p class=\"sub\">目前沒有會員資料。</p>";
             return;
@@ -5596,16 +6317,19 @@ var qrcode = function() {
           $("memberList").innerHTML = members.map(function (m) {
             var actions = "";
             if (!m.is_owner && m.id !== profile.id) {
+              var blockDisable = m.approved && (m.is_approver || m.is_reviewer);
               actions += "<button type=\"button\" class=\"" + (m.approved ? "" : "primary") +
                 "\" data-action=\"approved\" data-id=\"" + escapeHtml(m.id) + "\" data-value=\"" + (!m.approved) + "\"" +
-                (m.approved && m.is_approver ? " disabled title=\"請先移除開通者身分\"" : "") + ">" +
+                (blockDisable ? " disabled title=\"請先由擁有人取消小編授權／開通者身分\"" : "") + ">" +
                 (m.approved ? "停用" : "開通") + "</button>";
             }
             if (profile.is_owner && !m.is_owner) {
-              var disableDesignate = !m.is_approver && (!m.approved || approverCount >= 3);
-              actions += "<button type=\"button\" data-action=\"approver\" data-id=\"" + escapeHtml(m.id) +
-                "\" data-value=\"" + (!m.is_approver) + "\"" + (disableDesignate ? " disabled" : "") + ">" +
-                (m.is_approver ? "移除開通者" : "指定為開通者") + "</button>";
+              var reviewerFull = !m.is_reviewer && reviewerCount >= 2;
+              var disableReviewer = !m.is_reviewer && (!m.approved || reviewerFull);
+              actions += "<button type=\"button\" data-action=\"reviewer\" data-id=\"" + escapeHtml(m.id) +
+                "\" data-value=\"" + (!m.is_reviewer) + "\"" + (disableReviewer ? " disabled" : "") +
+                (reviewerFull ? " title=\"小編（審核人員）已滿 2 位\"" : (!m.approved && !m.is_reviewer ? " title=\"請先開通這位會員\"" : "")) + ">" +
+                (m.is_reviewer ? "取消小編授權" : "設為小編（審核人員）") + "</button>";
             }
             var date = m.created_at ? new Date(m.created_at).toLocaleDateString("zh-TW") : "";
             return "<div class=\"member-row\"><div class=\"info\"><div class=\"email\">" + escapeHtml(m.email) +
@@ -5614,10 +6338,10 @@ var qrcode = function() {
           }).join("");
         }
         function loadMembers(preserveMsg) {
-          if (!profile || !profile.is_owner) { $("memberAdmin").hidden = true; return Promise.resolve(); }
+          if (!canReviewMembers()) { $("memberAdmin").hidden = true; return Promise.resolve(); }
           if (!preserveMsg) setAdminMsg("正在讀取會員名單…");
           return rpc("list_skin_members", {}).then(function (rows) {
-            members = rows || [];
+            members = (rows || []).map(function (m) { m.is_reviewer = !!m.is_reviewer; return m; });
             renderMembers();
             if (!preserveMsg) setAdminMsg("");
           }).catch(function (err) {
@@ -5625,7 +6349,7 @@ var qrcode = function() {
           });
         }
         $("memberAdminOpen").addEventListener("click", function () {
-          if (!profile || !profile.is_owner) { $("memberAdmin").hidden = true; $("memberAdminOpen").hidden = true; return; }
+          if (!canReviewMembers()) { $("memberAdmin").hidden = true; $("memberAdminOpen").hidden = true; return; }
           $("memberAdmin").hidden = false;
           loadMembers();
         });
@@ -5633,7 +6357,7 @@ var qrcode = function() {
           $("memberAdmin").hidden = true;
         });
         $("memberList").addEventListener("click", function (event) {
-          if (!profile || !profile.is_owner) { $("memberAdmin").hidden = true; return; }
+          if (!canReviewMembers()) { $("memberAdmin").hidden = true; return; }
           var button = event.target.closest("button[data-action]");
           if (!button || button.disabled || busy) return;
           var action = button.getAttribute("data-action");
@@ -5642,9 +6366,13 @@ var qrcode = function() {
           setBusy(true);
           button.disabled = true;
           setAdminMsg("正在更新權限…");
+          if (action === "reviewer" && !profile.is_owner) {
+            setAdminMsg("只有擁有人可以指定或取消小編授權。", "error");
+            return;
+          }
           var call = action === "approved"
             ? rpc("set_skin_member_approved", { target_id: targetId, approved_value: value })
-            : rpc("set_skin_member_approver", { target_id: targetId, approver_value: value });
+            : rpc("set_skin_member_reviewer", { target_id: targetId, reviewer_value: value });
           call.then(function () {
             setAdminMsg("權限已更新。", "ok");
             return loadMembers(true);
@@ -5655,6 +6383,11 @@ var qrcode = function() {
 
         function init() {
           if (window.__reportViewMode) return; /* 掃描報告網頁：不進會員閘門 */
+          if (OTP_LOGIN_ENABLED) {
+            $("memberIntro").textContent = "請先登入會員（密碼＋信箱驗證碼，兩道驗證）。註冊後須由擁有人或小編（審核人員）開通權限，才能開始皮膚檢測。";
+            $("memberAuthNote").textContent = "前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。登入需密碼加信箱驗證碼兩道驗證。";
+            $("memberPendingIntro").textContent = "你的帳號正在等待開通。擁有人或小編（審核人員）完成開通後，按下方按鈕並完成信箱驗證碼驗證，即可進入皮膚檢測，不必重新註冊。";
+          }
           setMode("login");
           if (!configured()) {
             showGate("config");
