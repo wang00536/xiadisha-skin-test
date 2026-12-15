@@ -980,6 +980,10 @@
       .livecam-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
       .livecam-btns .btn{ flex:1 1 150px; min-height:54px; font-size:16px; }
       .livecam-btns .btn[hidden]{ display:none !important; }
+      .livecam-btns .btn.nativebig{ flex:1 1 100%; min-height:76px; font-size:22px; font-weight:900; letter-spacing:.04em; }
+      .livecam-btns .btn.albums{ flex:0 1 auto; min-height:40px; font-size:14px; padding:8px 18px; }
+      .nativecam-hint{ margin:0 auto; max-width:430px; font-size:15.5px; font-weight:800; line-height:1.65; }
+      .nativecam-hint[hidden]{ display:none !important; }
       .livecam-err{ margin:10px 0 0; font-size:14.5px; line-height:1.65; color:#ffd9a8; font-weight:700; }
       .livelight{
         margin:10px auto 0; padding:11px 13px; border-radius:12px; text-align:left;
@@ -1352,6 +1356,7 @@
                 <p class="livecam-hint" id="liveCamHint">請靠近鏡頭，讓臉部填滿虛線框</p>
               </div>
               <p class="livelight" id="liveLightStatus" role="status" aria-live="polite">正在偵測環境光線，請稍候…</p>
+              <p class="nativecam-hint" id="nativeCamHint" hidden></p>
               <div class="livecam-btns">
                 <button class="btn gold" id="btnCountdown" type="button" style="flex:1 1 100%; min-height:64px; font-size:20px; font-weight:800;">5秒拍照偵測</button>
                 <button class="btn cyber" id="btnSnapNow" type="button">立即拍攝</button>
@@ -1359,8 +1364,8 @@
                 <button class="btn" id="btnCancelCount" type="button" hidden>取消倒數</button>
                 <button class="btn gold" id="btnRetryCam" type="button" hidden>重新開啟相機</button>
                 <button class="btn ghost" id="btnCloseCam" type="button">關閉相機</button>
-                <button class="btn gold" id="btnNativeCam" type="button" hidden>使用系統相機拍攝</button>
-                <button class="btn cyber" id="btnLiveAlbum" type="button" hidden>從相簿選擇照片</button>
+                <button class="btn gold nativebig" id="btnNativeCam" type="button" hidden>全螢幕拍照檢測</button>
+                <button class="btn ghost albums" id="btnLiveAlbum" type="button" hidden>從相簿選擇照片</button>
               </div>
               <p class="livecam-err" id="liveCamErr" role="alert"></p>
             </div>
@@ -1382,7 +1387,7 @@
                 <button class="btn gold" id="btnCamera" type="button">進行檢測</button>
                 <button class="btn cyber" id="btnAlbum" type="button">從相簿選擇照片</button>
               </div>
-              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會進入相機拍照畫面（前鏡頭直幅即時預覽）：請直握手機，把臉對齊虛線框，按「5秒拍照偵測」開始 5 秒倒數自動拍照偵測，也可以立即拍攝；預覽中可按「切換後鏡頭／切換前鏡頭」自行切換。若相機無法開啟，可改用系統相機或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
+              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會進入相機拍照畫面（前鏡頭直幅即時預覽）：請直握手機，把臉對齊虛線框，按「5秒拍照偵測」開始 5 秒倒數自動拍照偵測，也可以立即拍攝；預覽中可按「切換後鏡頭／切換前鏡頭」自行切換。若相機無法開啟，會自動改為全螢幕拍照檢測，或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
             </div>
             <div id="photoHas" class="hidden">
               <div class="scanwrap" id="scanwrap">
@@ -3713,6 +3718,8 @@
         /* 即時光源把關：預覽期間持續偵測，暖光/太暗/過曝鎖定拍攝，回到白光才解鎖 */
         var lightTimer = null, lightState = "checking", lightIssue = "", badStreak = 0, goodStreak = 0, camReadyFlag = false;
         var lightWatchdog = null, sampleFailStreak = 0, frozenStreak = 0, lastVideoTime = -1, openToken = 0, btnMode = "live", watchdogRetry = 0;
+        /* 權限被拒/即時預覽不可用後改全螢幕系統相機模式，本次檢測後續（含重拍、全面測三張）都走全螢幕 */ 
+        var nativeMode = false;
         var lightCanvas = document.createElement("canvas"); lightCanvas.width = 144; lightCanvas.height = 192;
         var SLOT_INFO = {
           front: { title:"正臉拍攝", label:"正臉", seq:1, hint:"第 1 張正臉：請靠近鏡頭，讓臉部填滿虛線框，眼睛與下巴對齊虛線後，按「5秒拍照偵測」", cx:150, rx:104 },
@@ -3728,17 +3735,21 @@
         window.addEventListener("resize", syncOrientation);
         window.addEventListener("orientationchange", syncOrientation);
         function setBtns(mode){
-          /* mode: live | counting | fallback | stuck（偵測逾時出路） */
+          /* mode: live | counting | native（全螢幕系統相機） | stuck（偵測逾時出路） */
           btnMode = mode;
+          var native = mode === "native";
+          $("liveCamStage").hidden = native;
+          $("liveLightStatus").hidden = native;
+          $("nativeCamHint").hidden = !native;
           $("btnCountdown").hidden = mode !== "live";
           $("btnSnapNow").hidden = mode !== "live";
           $("btnCancelCount").hidden = mode !== "counting";
-          $("btnCloseCam").hidden = mode === "fallback";
-          $("btnRetryCam").hidden = !(mode === "stuck" || mode === "fallback");
-          $("btnNativeCam").hidden = !(mode === "fallback" || mode === "stuck");
-          $("btnLiveAlbum").hidden = !(mode === "fallback" || mode === "stuck");
+          $("btnCloseCam").hidden = native;
+          $("btnRetryCam").hidden = mode !== "stuck";
+          $("btnNativeCam").hidden = !(native || mode === "stuck");
+          $("btnLiveAlbum").hidden = !(native || mode === "stuck");
           var sw = $("btnSwitchCam");
-          if (sw){ sw.hidden = mode === "fallback"; sw.textContent = facing === "user" ? "切換後鏡頭" : "切換前鏡頭"; }
+          if (sw){ sw.hidden = native; sw.textContent = facing === "user" ? "切換後鏡頭" : "切換前鏡頭"; }
           panel.dataset.facing = facing;
         }
         function clearLightWatchdog(){
@@ -3750,7 +3761,7 @@
           lightState = "stuck"; lightIssue = reason || "timeout";
           panel.dataset.lightState = "stuck";
           panel.dataset.lightIssue = lightIssue;
-          var msg = "光線偵測逾時，無法確認目前光線。請確認在白光、光線明亮處，點「重新開啟相機」再試；也可以改用系統相機拍攝，或從相簿選擇照片。暖色光源仍不可檢測。";
+          var msg = "光線偵測逾時，無法確認目前光線。請確認在白光、光線明亮處，點「重新開啟相機」再試；也可以點「全螢幕拍照檢測」，或從相簿選擇照片。暖色光源仍不可檢測。";
           var box = $("liveLightStatus");
           if (box){ box.className = "livelight bad"; box.textContent = "⚠ " + msg; }
           hint.textContent = "⚠ " + msg;
@@ -3893,16 +3904,21 @@
           errEl.textContent = "";
         }
         window.__closeLiveCamera = closeCam;
-        function showFallback(msg){
+        var NATIVE_HINT = {
+          front: "請在白光、光線明亮處直握手機，臉部置於畫面中央，點下方按鈕開啟全螢幕相機拍正臉。",
+          right: "請在白光、光線明亮處直握手機，向右轉頭露出右邊側臉，點下方按鈕開啟全螢幕相機拍第 2 張。",
+          left: "請在白光、光線明亮處直握手機，向左轉頭露出左邊側臉，點下方按鈕開啟全螢幕相機拍第 3 張。"
+        };
+        function showNativeMode(){
           cancelCountdown();
           stopLightMonitor();
           stopStream();
+          nativeMode = true;
           panel.hidden = false;
-          var box = $("liveLightStatus");
-          if (box){ box.className = "livelight bad"; box.textContent = "⚠ " + msg; }
-          errEl.textContent = msg;
-          hint.textContent = "相機即時預覽無法使用，請改用系統相機拍攝，或從相簿選擇照片。";
-          setBtns("fallback");
+          panel.dataset.mode = "native";
+          errEl.textContent = "";
+          $("nativeCamHint").textContent = NATIVE_HINT[slot] || NATIVE_HINT.front;
+          setBtns("native");
           panel.scrollIntoView({ behavior:"smooth", block:"center" });
         }
         function applySlot(s){
@@ -3930,6 +3946,7 @@
           stopStream();
           facing = mode;
           panel.hidden = false;
+          panel.dataset.mode = "live";
           setBtns("live");
           setLightState("checking", "");
           syncShootButtons();
@@ -3984,10 +4001,8 @@
               startCamera(prevFacing, false, null);
               return;
             }
-            var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
-            showFallback(denied
-              ? "相機權限未開啟，無法使用即時預覽與倒數拍攝。請在瀏覽器設定允許相機，或改用下方備援方式。"
-              : "相機開啟失敗，無法使用即時預覽與倒數拍攝，請改用下方備援方式。");
+            /* 權限被拒或相機開啟失敗：不顯示警告，直接轉全螢幕系統相機拍照 */
+            showNativeMode();
           });
         }
         window.__openLiveCamera = function(s){
@@ -3998,8 +4013,8 @@
           errEl.textContent = "";
           panel.hidden = false;
           panel.scrollIntoView({ behavior:"smooth", block:"center" });
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-            showFallback("這台裝置或瀏覽器不支援即時相機預覽。");
+          if (nativeMode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            showNativeMode();
             return;
           }
           startCamera(facing, false, null);
@@ -4099,6 +4114,8 @@
         });
         $("btnNativeCam").addEventListener("click", function(){
           var s = slot; closeCam(); window.__photoSlot = s;
+          var fc = $("fPhotoCam");
+          if (fc) fc.setAttribute("capture", facing === "environment" ? "environment" : "user");
           if (window.__openPicker) window.__openPicker("fPhotoCam");
         });
         $("btnLiveAlbum").addEventListener("click", function(){
