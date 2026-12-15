@@ -1192,7 +1192,7 @@
             <button class="member-primary" id="memberSubmit" type="submit">登入</button>
           </form>
           <button class="member-link" id="memberForgot" type="button">忘記密碼</button>
-          <div class="member-note" id="memberAuthNote">前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。</div>
+          <div class="member-note" id="memberAuthNote">前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。同一郵箱不可重複申請註冊。</div>
         </div>
 
         <div id="memberOtp" hidden>
@@ -7032,11 +7032,32 @@ var qrcode = function() {
             user: data.user || null
           };
         }
+        var DUPLICATE_EMAIL_MSG = "此郵箱已註冊過，請直接登入或使用忘記密碼";
+        function isDuplicateEmailError(error) {
+          var raw = (error && error.raw) || error || {};
+          var text = [
+            raw.message, raw.msg, raw.error_description, raw.error,
+            raw.error_code, raw.code, error && error.message
+          ].filter(Boolean).join(" ").toLowerCase();
+          return text.indexOf("user_already_exists") !== -1 ||
+            text.indexOf("email_exists") !== -1 ||
+            text.indexOf("user already registered") !== -1 ||
+            text.indexOf("already been registered") !== -1 ||
+            text.indexOf("already registered") !== -1 ||
+            text.indexOf("email address is already") !== -1 ||
+            text.indexOf("already exists") !== -1;
+        }
+        function isDuplicateSignupResponse(data) {
+          /* Supabase 防帳號枚舉：信箱已註冊時可能回 200 假 user，
+             identities 為空陣列且沒有 session，不可誤報註冊成功 */
+          var user = (data && data.user) || data;
+          return !!(user && Array.isArray(user.identities) && user.identities.length === 0);
+        }
         function friendlyError(error, fallback) {
           var text = String((error && (error.message || error.msg || error.error_description || error.error)) || error || "");
           var lower = text.toLowerCase();
           if (lower.indexOf("invalid login credentials") !== -1) return "Email 或密碼不正確，請再確認一次。";
-          if (lower.indexOf("user already registered") !== -1 || lower.indexOf("already been registered") !== -1) return "這個 Email 已註冊，請改用登入。";
+          if (isDuplicateEmailError(error)) return DUPLICATE_EMAIL_MSG;
           if (lower.indexOf("password should be") !== -1 || lower.indexOf("weak password") !== -1) return "密碼太短，請至少輸入 6 個字元。";
           if (lower.indexOf("email not confirmed") !== -1) return "Email 尚未確認，請先到信箱點確認信，或請站長關閉 Confirm email。";
           if (lower.indexOf("token has expired") !== -1 || lower.indexOf("otp") !== -1 || lower.indexOf("invalid token") !== -1) {
@@ -7265,6 +7286,15 @@ var qrcode = function() {
           request(path, { body: mode === "register"
             ? { email: email, password: password, data: { name: memberName, full_name: memberName } }
             : { email: email, password: password } }).then(function (data) {
+            if (mode === "register" && isDuplicateSignupResponse(data)) {
+              saveSession(null);
+              profile = null;
+              setMode("login");
+              $("memberEmail").value = email;
+              $("memberPassword").value = "";
+              setMsg(DUPLICATE_EMAIL_MSG, "error");
+              return null;
+            }
             var next = normalizeSession(data);
             if (!next) {
               setMode("login");
@@ -7275,6 +7305,15 @@ var qrcode = function() {
             saveSession(next);
             return loadProfileAndEnter(mode === "register" && profile && !profile.approved ? "註冊完成，正在等待開通。" : "");
           }).catch(function (err) {
+            if (mode === "register" && isDuplicateEmailError(err)) {
+              saveSession(null);
+              profile = null;
+              setMode("login");
+              $("memberEmail").value = email;
+              $("memberPassword").value = "";
+              setMsg(DUPLICATE_EMAIL_MSG, "error");
+              return;
+            }
             setMsg(friendlyError(err), "error");
           }).finally(function () { setBusy(false); });
         });
@@ -7539,7 +7578,7 @@ var qrcode = function() {
           if (window.__reportViewMode) return; /* 掃描報告網頁：不進會員閘門 */
           if (OTP_LOGIN_ENABLED) {
             $("memberIntro").textContent = "請先登入會員（密碼＋信箱驗證碼，兩道驗證）。註冊後須由擁有人或小編（審核人員）開通權限，才能開始皮膚檢測。";
-            $("memberAuthNote").textContent = "前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。登入需密碼加信箱驗證碼兩道驗證。";
+            $("memberAuthNote").textContent = "前三位註冊者會成為擁有人並直接開通；之後註冊的會員會先進入待開通狀態，由擁有人或小編（審核人員）開通後才能使用。登入需密碼加信箱驗證碼兩道驗證。同一郵箱不可重複申請註冊。";
             $("memberPendingIntro").textContent = "你的帳號正在等待開通。擁有人或小編（審核人員）完成開通後，按下方按鈕並完成信箱驗證碼驗證，即可進入皮膚檢測，不必重新註冊。";
           }
           setMode("login");
