@@ -2820,6 +2820,7 @@
       }
 
       /* ---------- 影像卡彩色點狀標示（像素估算，非醫療診斷） ---------- */
+      var SHOW_COLOR_DOTS = false; /* 2026-12-15 先移除實測顏色標註點：程式保留停用，恢復改 true 並還原模板 */
       var DOT_COLORS = {
         sensitive:"#e53935", spot:"#8d5524", tone:"#8e44ad", wrinkle:"#1e88e5",
         pores:"#fb8c00", blackhead:"#263238", darkcircle:"#3949ab", acne:"#ec407a",
@@ -3013,6 +3014,7 @@
         return clusters;
       }
       function paintDotCanvases(rep) {
+        if (!SHOW_COLOR_DOTS) return; /* 標註點停用 */
         if (!rep || !rep.photo) return;
         var key = rep.photo.length + ":" + rep.photo.slice(-48);
         function paint(data) {
@@ -3064,6 +3066,7 @@
         img.src = rep.photo;
       }
       function dotLegendHtml(id, score) {
+        if (!SHOW_COLOR_DOTS) return "";
         return '<span class="dotlegend"><i style="background:' + DOT_COLORS[id] + '"></i>' +
           ALLMAP[id].name + '・<span class="dotcount">' +
           (score >= 90 ? "未見明顯問題・AI 估算" : "標示位置為 AI 估算") + "</span></span>";
@@ -3107,16 +3110,14 @@
             " 分</b>・" + d.levels[levelIdx(s)] + "<br />" + carePlan(id).daily + '</span><span class="go">詳情 &gt;</span></button>';
         }).join("");
         bindDimClicks(rep, $("topFocus"));
-        $("cardWall").innerHTML = "<h3>儀器八項影像卡（彩色點標示問題位置・AI 估算，非光譜影像）</h3>" +
+        $("cardWall").innerHTML = "<h3>儀器八項影像卡（原圖示意，非光譜影像）</h3>" +
           '<div class="wallgrid">' + DEVICE_IDS.map(function (id) {
             return '<button class="wallcard" data-dim="' + id + '" data-dotcard="1">' +
-              (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + ALLMAP[id].name + ' 檢測照片示意" />' +
-                           '<canvas class="dotlayer" data-dotdim="' + id + '"></canvas></span>'
+              (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + ALLMAP[id].name + ' 檢測照片示意" /></span>'
                          : '<span class="noimg">' + ALLMAP[id].name + "</span>") +
-              '<div class="cap">' + ALLMAP[id].name + " <span>" + rep.scores[id] + "</span> 分</div>" +
-              (rep.photo ? dotLegendHtml(id, rep.scores[id]) : "") + "</button>";
+              '<div class="cap">' + ALLMAP[id].name + " <span>" + rep.scores[id] + "</span> 分</div></button>";
           }).join("") + "</div>" +
-          (rep.photo ? '<p class="dotnote">每張卡的彩色點只標示高信心位置（嚴格門檻，寧可少標不亂標，標示處數照實），只標臉部範圍並排除眼鏡、頭髮、眉毛、嘴唇與背景；點位為像素 AI 估算、非醫療診斷，真人準確度未經驗證。點卡片可看該項詳情，原八項（膚質／額頭細紋／法令紋／色斑等）詳情照同樣有對應色點。</p>' : "");
+          (rep.photo ? '<p class="dotnote">點卡片可看該項詳情。</p>' : "");
         bindDimClicks(rep, $("cardWall"));
         paintDotCanvases(rep);
         ["trackSummary", "trackDevice", "trackExisting"].forEach(function (tid) {
@@ -3184,9 +3185,7 @@
           "<h3>" + d.name + "・" + s + " 分（" + d.levels[levelIdx(s)] + "）" +
           (d.track === "device" ? "・AI 估算" : "") + "</h3>" +
           '<div class="detailgrid"><div class="detailphoto" data-dotcard="1">' +
-          (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + d.name + ' 檢測照片" />' +
-                       '<canvas class="dotlayer" data-dotdim="' + dimId + '" data-dotfull="1"></canvas></span>' +
-                       '<span class="tag">彩色點為問題位置 AI 估算，非光譜影像</span>' + dotLegendHtml(dimId, s)
+          (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + d.name + ' 檢測照片" /></span>'
                      : '<div class="noimg" style="aspect-ratio:1/1;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#0d2a52,#16407c);color:#ecd9a8;font-weight:900;">' + d.name + "</div>") +
           "</div><div>" +
           '<div class="peerbar"><b>' + d.name + '得分與同齡對照</b>' +
