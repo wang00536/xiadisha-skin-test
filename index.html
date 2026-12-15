@@ -1387,7 +1387,7 @@
                 <button class="btn gold" id="btnCamera" type="button">進行檢測</button>
                 <button class="btn cyber" id="btnAlbum" type="button">從相簿選擇照片</button>
               </div>
-              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會進入相機拍照畫面（前鏡頭直幅即時預覽）：請直握手機，把臉對齊虛線框，按「5秒拍照偵測」開始 5 秒倒數自動拍照偵測，也可以立即拍攝；預覽中可按「切換後鏡頭／切換前鏡頭」自行切換。若相機無法開啟，會自動改為全螢幕拍照檢測，或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
+              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會直接自動開啟全螢幕相機拍照：請直握手機、臉部置於畫面中央拍攝，拍完回來預覽確認；也可以從相簿選照片。微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
             </div>
             <div id="photoHas" class="hidden">
               <div class="scanwrap" id="scanwrap">
@@ -1412,7 +1412,7 @@
             <input type="file" id="fPhotoCam" accept="image/*" capture="user" class="filepick" aria-hidden="true" tabindex="-1" />
             <input type="file" id="fPhoto" accept="image/*" class="filepick" aria-hidden="true" tabindex="-1" />
             <div class="sidearea hidden" id="sideArea">
-              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張 5 秒倒數自動拍攝、拍完預覽確認：<b>第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉</b>，確認後自動進下一張；三張都確認後才進行分析與膚況問卷。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
+              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張按「進行檢測」直接開啟全螢幕相機拍攝、拍完預覽確認：<b>第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉</b>，確認後自動進下一張；三張都確認後才進行分析與膚況問卷。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
               <p class="sub" id="fullSeqStatus" style="margin:0 0 10px; font-weight:700;">拍攝進度：第 1 張正臉（尚未拍攝）</p>
               <div class="sidegrid">
                 <div>
@@ -1848,7 +1848,7 @@
         if (!sides.right) missing.push("第 2 張右邊側臉");
         if (!sides.left) missing.push("第 3 張左邊側臉");
         if (missing.length){
-          $("err2").textContent = "全面測請依序拍完三張再進問卷，還缺：" + missing.join("、") + "。每張按「5秒拍照偵測」自動拍攝，拍完預覽確認後會自動進下一張。";
+          $("err2").textContent = "全面測請依序拍完三張再進問卷，還缺：" + missing.join("、") + "。每張按「使用這張」後會直接開啟全螢幕相機拍下一張。";
           var target = !photoData ? $("photoEmpty") : $("sideArea");
           if (target && target.scrollIntoView) target.scrollIntoView({ behavior:"smooth", block:"center" });
           return;
@@ -3560,7 +3560,7 @@
         });
         var homeNote = $("homeEntryNote");
         if (homeNote) homeNote.textContent = t === "full"
-          ? "目前選擇：全面測。填完基本資料後依序拍第 1 張正臉、第 2 張右邊側臉、第 3 張左邊側臉（每張 5 秒倒數），三張確認後再填問卷進行分析。"
+          ? "目前選擇：全面測。填完基本資料後依序拍第 1 張正臉、第 2 張右邊側臉、第 3 張左邊側臉（每張直接開啟全螢幕相機），三張確認後再填問卷進行分析。"
           : "目前選擇：快速測（正臉・免問卷）。全面測依序拍正臉、右邊側臉、左邊側臉三張，再填問卷，隨時可點選切換。";
         $("sideArea").classList.toggle("hidden", t !== "full");
         var quick = t === "quick";
@@ -3575,7 +3575,7 @@
         $("toStep3").textContent = quick ? "產生我的檢測報告 →" : "下一步：膚況問卷 →";
         $("step2Sub").textContent = quick
           ? "快速測不須填問卷：拍好正臉照片後直接分析產生報告，評分只用照片判讀。"
-          : "全面測依序拍三張：第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉，每張 5 秒倒數自動拍攝、預覽確認後自動進下一張；三張都確認後才進行分析與膚況問卷。";
+          : "全面測依序拍三張：第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉，每張直接開啟全螢幕相機拍攝、預覽確認後直接開啟相機拍下一張；三張都確認後才進行分析與膚況問卷。";
         $("step2Note").textContent = quick
           ? "快速測需先拍照，照片分析完成後按「產生我的檢測報告」即可，不用填問卷。"
           : "全面測三張照片（正臉、右邊側臉、左邊側臉）都確認並分析完成後，才能進膚況問卷。";
@@ -3655,7 +3655,7 @@
         imgEl.src = data;
         imgEl.classList.remove("hidden");
         $("sideNote").textContent = slot === "right"
-          ? "第 2 張右邊側臉已確認，接著拍第 3 張左邊側臉（5 秒倒數自動拍攝）。"
+          ? "第 2 張右邊側臉已確認，接著直接開啟全螢幕相機拍第 3 張左邊側臉。"
           : "第 3 張左邊側臉已確認，三張都拍完了，正在進行照片分析，分析完成後填膚況問卷。";
         window.__updateFullSeq();
         $("err2").textContent = "";
@@ -4006,18 +4006,18 @@
           });
         }
         window.__openLiveCamera = function(s){
-          if (opening || switching) return;
+          /* 按「進行檢測」直接自動開啟原生全螢幕相機拍照，不再走即時預覽、
+             權限警告或中間按鈕；必須在點按當下同步觸發 capture 欄位，
+             iPhone/Android 才會直接跳全螢幕相機。 */
           applySlot(s);
-          syncOrientation();
           window.__photoSlot = slot;
           errEl.textContent = "";
-          panel.hidden = false;
-          panel.scrollIntoView({ behavior:"smooth", block:"center" });
-          if (nativeMode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-            showNativeMode();
-            return;
-          }
-          startCamera(facing, false, null);
+          nativeMode = true;
+          closeCam();
+          var fc = $("fPhotoCam");
+          if (fc) fc.setAttribute("capture", "user");
+          if (window.__openPicker) window.__openPicker("fPhotoCam");
+          else if (fc){ try { fc.value = ""; } catch(e){} fc.click(); }
         };
         function capture(){
           if (stream && video.videoWidth){
