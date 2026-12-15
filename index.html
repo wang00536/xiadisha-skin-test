@@ -1512,7 +1512,7 @@
               <button class="btn cyber" id="btnDownload">下載報告（文字檔）</button>
               <button class="btn" id="btnCopy">複製報告摘要</button>
               <button class="btn gold" id="btnAgain">再測一次</button>
-              <button class="btn" id="btnDeleteReport" type="button">刪除這份報告</button>
+              <button class="btn" id="btnDeleteReport" type="button" hidden>刪除這份報告</button>
             </div>
             <p class="sub" id="saveNote" style="margin-top:12px;"></p>
             <p class="disclaimer">本檢測為照片判讀的初步膚況評估（全面測另含問卷），結果僅供保養參考，不屬於醫療診斷；如有持續不適或皮膚疾病，請諮詢皮膚科醫師。產品建議依化妝品法規撰寫，僅述及保濕、滋潤、水潤、柔亮光采、調理肌膚等保養用途（P06 為淨白、P08 為清潔、P09 為肌膚修飾）。</p>
@@ -1583,7 +1583,7 @@
       <div class="btnrow">
         <button class="btn cyber" id="dlgWord" type="button">下載這份 Word</button>
         <button class="btn cyber" id="dlgExcel" type="button">下載這份 Excel</button>
-        <button class="btn" id="dlgDel">刪除這份報告</button>
+        <button class="btn" id="dlgDel" hidden>刪除這份報告</button>
         <button class="btn gold" id="dlgClose">關閉</button>
       </div>
     </dialog>
@@ -1709,10 +1709,12 @@
         $("tabAdmin").hidden = !access;
         $("tabAdmin").textContent = readonly ? "客戶檔案・報告總覽（小編唯讀）" : "客戶檔案・報告總覽";
         var badge = $("adminRoleBadge"); if (badge) badge.hidden = !readonly;
+        /* 刪除權限（2026-12-15 使用者定案）：所有受檢測人員／一般會員／小編
+           一律不可刪除資料，只有擁有人看得到刪除按鈕且可執行。 */
         var del = $("dlgDel");
-        if (del){ del.hidden = readonly; del.disabled = readonly; del.title = readonly ? "小編唯讀，不能刪除報告" : ""; }
+        if (del){ del.hidden = !canEditAdmin(); del.disabled = !canEditAdmin(); del.title = canEditAdmin() ? "" : "只有擁有人可以刪除報告"; }
         var delOwn = $("btnDeleteReport");
-        if (delOwn){ delOwn.hidden = readonly; delOwn.disabled = readonly; }
+        if (delOwn){ delOwn.hidden = !canEditAdmin(); delOwn.disabled = !canEditAdmin(); delOwn.title = canEditAdmin() ? "" : "只有擁有人可以刪除報告"; }
         if (!access){
           $("viewAdmin").classList.remove("on");
           $("viewAdmin").hidden = true;
@@ -3547,7 +3549,7 @@
       $("getDlgDownload").addEventListener("click", function () { $("btnDownload").click(); });
       $("getDlgCopy").addEventListener("click", function () { $("btnCopy").click(); });
       $("btnDeleteReport").addEventListener("click", function () {
-        if (window.__skinIsReviewer && !canEditAdmin()) return; /* 小編唯讀：不能刪除報告 */
+        if (!canEditAdmin()) { applyAdminAccess(); return; } /* 只有擁有人可以刪除報告：受檢測人員／一般會員／小編一律擋下 */
         if (!currentReport) return;
         if (!window.confirm("確定刪除這份報告嗎？刪除後本機歷史對比也會少這一筆，無法復原。")) return;
         reports = reports.filter(function (r) { return r.id !== currentReport.id; });
@@ -7318,8 +7320,8 @@ var qrcode = function() {
           var ownerCount = members.filter(function (m) { return m.is_owner; }).length;
           var reviewerCount = members.filter(function (m) { return m.is_reviewer; }).length;
           $("memberAdminSummary").textContent = profile.is_owner
-            ? "擁有人 " + ownerCount + "／3 位・小編（審核人員）" + reviewerCount + "／2 位。小編（審核人員）可開通／停用會員，並可進後台唯讀查看客戶報告與下載，不能刪除或更改；由擁有人指定或取消小編授權。"
-            : "小編（審核人員）" + reviewerCount + "／2 位。你可以開通／停用會員，並可進後台唯讀查看客戶報告與下載（小編唯讀），不能刪除報告或更改授權。";
+            ? "擁有人 " + ownerCount + "／3 位・小編（審核人員）" + reviewerCount + "／2 位。小編（審核人員）可開通會員，並可進後台唯讀查看客戶報告與下載，不能刪除、停用或更改；停用會員與刪除資料只有擁有人有權限，由擁有人指定或取消小編授權。"
+            : "小編（審核人員）" + reviewerCount + "／2 位。你可以開通會員，並可進後台唯讀查看客戶報告與下載（小編唯讀），不能刪除報告、停用會員或更改授權；刪除與停用只有擁有人有權限。";
           if (!members.length) {
             $("memberList").innerHTML = "<p class=\"sub\">目前沒有會員資料。</p>";
             return;
@@ -7335,7 +7337,8 @@ var qrcode = function() {
           }
           $("memberList").innerHTML = shown.map(function (m) {
             var actions = "";
-            if (!m.is_owner && m.id !== profile.id) {
+            /* 停用會員只有擁有人看得到（刪除類權限）；小編只能開通待開通會員。 */
+            if (!m.is_owner && m.id !== profile.id && (!m.approved || profile.is_owner)) {
               var blockDisable = m.approved && (m.is_approver || m.is_reviewer);
               actions += "<button type=\"button\" class=\"" + (m.approved ? "" : "primary") +
                 "\" data-action=\"approved\" data-id=\"" + escapeHtml(m.id) + "\" data-value=\"" + (!m.approved) + "\"" +
@@ -7391,6 +7394,11 @@ var qrcode = function() {
           setBusy(true);
           button.disabled = true;
           setAdminMsg("正在更新權限…");
+          if (action === "approved" && value === false && !profile.is_owner) {
+            setBusy(false); button.disabled = false;
+            setAdminMsg("只有擁有人可以停用會員。", "error");
+            return;
+          }
           if (action === "reviewer" && !profile.is_owner) {
             setBusy(false); button.disabled = false;
             setAdminMsg("只有擁有人可以指定或取消小編授權。", "error");
