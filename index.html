@@ -712,6 +712,12 @@
       .testtype b{ display:block; font-size:16px; margin-bottom:4px; }
       .testtype span{ font-size:13px; color:var(--muted); line-height:1.6; }
       .sidearea{ margin-top:14px; border:1px dashed var(--line); border-radius:12px; padding:12px; }
+      .fullflow{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+      .fullflow span{ flex:1 1 auto; text-align:center; font-size:12px; font-weight:700; padding:7px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:var(--panel2); white-space:nowrap; }
+      .fullflow span.cur{ background:var(--navy); color:#f0d992; border-color:var(--navy); }
+      .fullflow span.done{ border-color:var(--gold); color:var(--gold); }
+      #btnFullNext{ width:100%; min-height:60px; font-size:18px; font-weight:800; margin-top:12px; }
+      #btnFullNext:disabled{ opacity:.45; }
       .sidegrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
       .sidegrid img{ width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; display:block; margin-top:8px; }
       .analyzestage{ position:absolute; left:8px; right:8px; bottom:8px; background:rgba(8,26,54,.82); color:#cfeeff; border:1px solid rgba(201,169,97,.6); border-radius:9px; padding:7px 10px; font-size:13px; font-weight:700; display:none; }
@@ -1430,7 +1436,14 @@
             <input type="file" id="fPhotoCam" accept="image/*" capture="user" class="filepick" aria-hidden="true" tabindex="-1" />
             <input type="file" id="fPhoto" accept="image/*" class="filepick" aria-hidden="true" tabindex="-1" />
             <div class="sidearea hidden" id="sideArea">
-              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張開啟全螢幕相機預覽、臉部對齊虛線框按「5秒拍照偵測」、拍完預覽確認：<b>第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉</b>，確認後自動進下一張；三張都確認後才進行分析與膚況問卷。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
+              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張都有全螢幕虛線框預覽＋「5秒拍照偵測」倒數：<b>第 1/3 張正臉 → 按「下一步」→ 第 2/3 張右邊側臉 → 按「下一步」→ 第 3/3 張左邊側臉 → 按「下一步」→ 檢測中 → 膚況問卷 → 檢測報告</b>。每張拍完先預覽確認，按「下一步」才進下一張，不會自動跳；三張都拍完按「下一步」才進入檢測中分析。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
+              <div class="fullflow" id="fullFlowSteps" aria-label="全面測拍攝步驟">
+                <span data-flow="front" class="cur">第 1/3 張・正臉</span>
+                <span data-flow="right">第 2/3 張・右側臉</span>
+                <span data-flow="left">第 3/3 張・左側臉</span>
+                <span data-flow="detect">檢測中</span>
+                <span data-flow="report">檢測報告</span>
+              </div>
               <p class="sub" id="fullSeqStatus" style="margin:0 0 10px; font-weight:700;">拍攝進度：第 1 張正臉（尚未拍攝）</p>
               <div class="sidegrid">
                 <div>
@@ -1443,6 +1456,7 @@
                 </div>
               </div>
               <p class="sub" id="sideNote" style="margin:10px 0 0;"></p>
+              <button class="btn gold" id="btnFullNext" type="button" disabled>下一步：拍右邊側臉 →</button>
             </div>
             <div class="tips">
               拍攝小提醒：摘下眼鏡、撩起瀏海露出額頭與臉頰；光線明亮柔和、不要逆光；盡量素顏或淡妝；平視鏡頭、臉部置於畫面中央。光線與角度會影響照片判讀；快速測只用照片評分，全面測另結合問卷。
@@ -1776,6 +1790,7 @@
       $("tabCust").addEventListener("click", function(){ switchView(false); });
       $("tabAdmin").addEventListener("click", function(){ switchView(true); });
 
+      window.__showStep = function(n){ showStep(n); };
       function showStep(n){
         [1,2,3].forEach(function(i){ $("step"+i).classList.toggle("hidden", i !== n); });
         $("step4").classList.toggle("hidden", n !== 4);
@@ -1868,7 +1883,7 @@
         if (!sides.right) missing.push("第 2 張右邊側臉");
         if (!sides.left) missing.push("第 3 張左邊側臉");
         if (missing.length){
-          $("err2").textContent = "全面測請依序拍完三張再進問卷，還缺：" + missing.join("、") + "。每張按「使用這張」後會直接開啟全螢幕相機拍下一張。";
+          $("err2").textContent = "全面測請依序拍完三張再進檢測中，還缺：" + missing.join("、") + "。每張拍完預覽確認後，請按「下一步」才進下一張。";
           var target = !photoData ? $("photoEmpty") : $("sideArea");
           if (target && target.scrollIntoView) target.scrollIntoView({ behavior:"smooth", block:"center" });
           return;
@@ -1878,8 +1893,11 @@
           return;
         }
         if (!photoMetrics){
+          /* 三張齊：統一走「下一步：進入檢測中」流程，分析完成自動進問卷 */
+          var nb = $("btnFullNext");
+          if (nb && !nb.disabled) { nb.click(); return; }
           runAnalyze(true);
-          $("err2").textContent = "三張照片已確認，照片分析中，請等分析完成（看到四項指標）再按「下一步：膚況問卷」。";
+          $("err2").textContent = "三張照片已確認，檢測中分析中，請稍候。";
           return;
         }
         $("err2").textContent = "";
@@ -1973,6 +1991,7 @@
         if (window.__testType !== "full") runAnalyze();
       };
       window.__hasFrontPhoto = function(){ return !!photoData; };
+      window.__getPhotoMetrics = function(){ return photoMetrics; };
       window.__runFrontAnalyze = function(){ runAnalyze(true); };
       window.__handlePhotoFile = handlePhotoFile;
       window.__openPicker = openPicker;
@@ -3607,7 +3626,7 @@
         });
         var homeNote = $("homeEntryNote");
         if (homeNote) homeNote.textContent = t === "full"
-          ? "目前選擇：全面測。填完基本資料後依序拍第 1 張正臉、第 2 張右邊側臉、第 3 張左邊側臉（每張直接開啟全螢幕相機），三張確認後再填問卷進行分析。"
+          ? "目前選擇：全面測。填完基本資料後依序拍第 1/3 張正臉，按「下一步」拍第 2/3 張右邊側臉，再按「下一步」拍第 3/3 張左邊側臉；每張都有虛線框預覽＋5秒倒數，三張拍完按「下一步」才進入檢測中。"
           : "目前選擇：快速測（正臉・免問卷）。全面測依序拍正臉、右邊側臉、左邊側臉三張，再填問卷，隨時可點選切換。";
         $("sideArea").classList.toggle("hidden", t !== "full");
         var quick = t === "quick";
@@ -3622,10 +3641,10 @@
         $("toStep3").textContent = quick ? "產生我的檢測報告 →" : "下一步：膚況問卷 →";
         $("step2Sub").textContent = quick
           ? "快速測不須填問卷：拍好正臉照片後直接分析產生報告，評分只用照片判讀。"
-          : "全面測依序拍三張：第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉，每張直接開啟全螢幕相機拍攝、預覽確認後直接開啟相機拍下一張；三張都確認後才進行分析與膚況問卷。";
+          : "全面測依序拍三張：第 1/3 張正臉 → 按「下一步」→ 第 2/3 張右邊側臉 → 按「下一步」→ 第 3/3 張左邊側臉。每張都有虛線框預覽，按「5秒拍照偵測」倒數拍照，拍完預覽確認後按「下一步」才進下一張，不會自動跳；三張拍完按「下一步」才進入檢測中分析，再填膚況問卷出報告。";
         $("step2Note").textContent = quick
           ? "快速測需先拍照，照片分析完成後按「產生我的檢測報告」即可，不用填問卷。"
-          : "全面測三張照片（正臉、右邊側臉、左邊側臉）都確認並分析完成後，才能進膚況問卷。";
+          : "全面測三張照片（正臉、右邊側臉、左邊側臉）都拍完後，按「下一步」進入檢測中分析，再填膚況問卷出報告。缺任何一張都不能下一步。";
         $("err2").textContent = "";
         if (window.__updateFullSeq) window.__updateFullSeq();
       }
@@ -3646,9 +3665,29 @@
           left: !!sides.left
         };
       }
+      var fullDetecting = false;
+      window.__setFullDetecting = function (on) { fullDetecting = !!on; window.__updateFullSeq(); };
       window.__updateFullSeq = function () {
         var st = fullSeqState();
         var btnR = $("btnSideRight"), btnL = $("btnSideLeft"), status = $("fullSeqStatus");
+        var flow = $("fullFlowSteps");
+        if (flow) {
+          var curFlow = fullDetecting ? "detect" : !st.front ? "front" : !st.right ? "right" : !st.left ? "left" : "detect";
+          Array.prototype.forEach.call(flow.querySelectorAll("[data-flow]"), function (el) {
+            var k = el.getAttribute("data-flow");
+            var done = (k === "front" && st.front) || (k === "right" && st.right) || (k === "left" && st.left);
+            el.classList.toggle("done", !!done && k !== curFlow);
+            el.classList.toggle("cur", k === curFlow);
+          });
+        }
+        var btnNext = $("btnFullNext");
+        if (btnNext) {
+          if (fullDetecting) { btnNext.disabled = true; btnNext.textContent = "檢測中，請稍候…"; }
+          else if (!st.front) { btnNext.disabled = true; btnNext.textContent = "下一步：先拍第 1/3 張正臉"; }
+          else if (!st.right) { btnNext.disabled = false; btnNext.textContent = "下一步：拍第 2/3 張右邊側臉 →"; }
+          else if (!st.left) { btnNext.disabled = false; btnNext.textContent = "下一步：拍第 3/3 張左邊側臉 →"; }
+          else { btnNext.disabled = false; btnNext.textContent = "下一步：進入檢測中 →"; }
+        }
         if (btnR) {
           btnR.disabled = !st.front;
           btnR.textContent = st.right ? "第 2 張右邊側臉 ✓ 已確認（重拍）" : "第 2 張：拍右邊側臉";
@@ -3659,9 +3698,9 @@
         }
         if (status) status.textContent = "拍攝進度：" + (!st.front
           ? "第 1 張正臉（尚未拍攝）→ 第 2 張右邊側臉 → 第 3 張左邊側臉"
-          : !st.right ? "第 1 張正臉 ✓ 已確認，接著第 2 張右邊側臉"
-          : !st.left ? "第 1 張正臉 ✓、第 2 張右邊側臉 ✓，接著第 3 張左邊側臉"
-          : "三張都已確認（正臉、右邊側臉、左邊側臉），可進行分析與膚況問卷");
+          : !st.right ? "第 1/3 張正臉 ✓ 已確認，請按「下一步」拍第 2/3 張右邊側臉"
+          : !st.left ? "第 1/3 張正臉 ✓、第 2/3 張右邊側臉 ✓，請按「下一步」拍第 3/3 張左邊側臉"
+          : "三張都已拍完（正臉、右邊側臉、左邊側臉），請按「下一步」進入檢測中");
       };
       window.__clearSidePhoto = function (slot) {
         if (window.__sidePhotos) window.__sidePhotos[slot] = null;
@@ -3681,11 +3720,11 @@
       function openSide(slot) {
         var st = fullSeqState();
         if (slot === "right" && !st.front) {
-          $("err2").textContent = "請先拍第 1 張正臉，確認後會自動進第 2 張右邊側臉。";
+          $("err2").textContent = "請先拍第 1/3 張正臉，確認後按「下一步」拍第 2/3 張右邊側臉。缺正臉不能下一步。";
           return;
         }
         if (slot === "left" && !st.right) {
-          $("err2").textContent = "請先拍第 2 張右邊側臉，確認後會自動進第 3 張左邊側臉。";
+          $("err2").textContent = "請先拍第 2/3 張右邊側臉，確認後按「下一步」拍第 3/3 張左邊側臉。缺右側臉不能下一步。";
           return;
         }
         window.__photoSlot = slot;
@@ -3696,14 +3735,50 @@
       }
       $("btnSideRight").addEventListener("click", function () { openSide("right"); });
       $("btnSideLeft").addEventListener("click", function () { openSide("left"); });
+      /* 全面測「下一步」：缺張不能下一步；三張齊才進檢測中→問卷 */
+      $("btnFullNext").addEventListener("click", function () {
+        var st = fullSeqState();
+        if (!st.front) { $("err2").textContent = "還缺第 1/3 張正臉，拍完確認後才能下一步。"; return; }
+        if (!st.right) { openSide("right"); return; }
+        if (!st.left) { openSide("left"); return; }
+        /* 三張齊：進入檢測中分析，完成後進膚況問卷 */
+        if (window.__setFullDetecting) window.__setFullDetecting(true);
+        $("err2").textContent = "";
+        $("sideNote").textContent = "檢測中：正在分析三張照片，請稍候…";
+        if (window.__runFrontAnalyze) window.__runFrontAnalyze();
+        var waited = 0;
+        var poll = setInterval(function () {
+          waited += 200;
+          var m = window.__getPhotoMetrics ? window.__getPhotoMetrics() : null;
+          if (m) {
+            clearInterval(poll);
+            if (window.__setFullDetecting) window.__setFullDetecting(false);
+            if (!m.lightOk) {
+              $("err2").textContent = window.__lightBlockMessage ? window.__lightBlockMessage(m) : "光線不符合檢測條件，請在白光明亮處重拍正臉。";
+              $("sideNote").textContent = "檢測未通過光線把關，請返回重拍正臉後再按「下一步」。";
+              window.__updateFullSeq();
+              return;
+            }
+            $("sideNote").textContent = "檢測中分析完成，請填膚況問卷，填完產生檢測報告。";
+            if (window.__showStep) window.__showStep(3);
+            return;
+          }
+          if (waited >= 12000) {
+            clearInterval(poll);
+            if (window.__setFullDetecting) window.__setFullDetecting(false);
+            $("err2").textContent = "檢測中分析逾時，沒有卡住：請再按一次「下一步：進入檢測中」重試。";
+            window.__updateFullSeq();
+          }
+        }, 200);
+      });
       window.__applySidePhoto = function (slot, data) {
         window.__sidePhotos[slot] = data;
         var imgEl = $(slot === "left" ? "sideLeftImg" : "sideRightImg");
         imgEl.src = data;
         imgEl.classList.remove("hidden");
         $("sideNote").textContent = slot === "right"
-          ? "第 2 張右邊側臉已確認，接著直接開啟全螢幕相機拍第 3 張左邊側臉。"
-          : "第 3 張左邊側臉已確認，三張都拍完了，正在進行照片分析，分析完成後填膚況問卷。";
+          ? "第 2/3 張右邊側臉 ✓ 已確認。請按下方「下一步」拍第 3/3 張左邊側臉（虛線框預覽＋5秒倒數），不會自動跳。"
+          : "第 3/3 張左邊側臉 ✓ 已確認，三張都拍完了。請按下方「下一步」進入檢測中分析，再填膚況問卷出報告。";
         window.__updateFullSeq();
         $("err2").textContent = "";
       };
@@ -4184,9 +4259,9 @@
             ? "全面測 第 " + SLOT_SEQ[pending.slot] + "/3 張：" + SLOT_LABEL[pending.slot] + "照片預覽"
             : SLOT_LABEL[pending.slot] + "照片預覽";
           $("btnUsePhoto").textContent = window.__testType !== "full" ? "使用這張"
-            : pending.slot === "front" ? "使用這張，拍第 2 張右邊側臉 →"
-            : pending.slot === "right" ? "使用這張，拍第 3 張左邊側臉 →"
-            : "使用這張，三張完成進行分析 →";
+            : pending.slot === "front" ? "確認使用這張（第 1/3 張正臉）"
+            : pending.slot === "right" ? "確認使用這張（第 2/3 張右邊側臉）"
+            : "確認使用這張（第 3/3 張左邊側臉）";
           $("confirmImg").src = data;
           $("btnUsePhoto").disabled = true;
           $("confirmHint").textContent = "正在偵測光線（白光／暖色光源與亮度）…";
@@ -4203,7 +4278,9 @@
             $("confirmHint").textContent = "光線條件：" + (m ? m.lightLabel : "白光／自然光") + "。" +
               (m && m.faceFill < 38 ? "臉部偏小，請靠近鏡頭讓臉部填滿虛線框後重拍，會更精準；" : "") +
               (m && m.faceFill > 94 ? "臉部太靠近，請稍微退後讓整張臉完整落在虛線框內；" : "") +
-              "確認臉部清楚後按「使用這張」；不滿意可返回重拍。";
+              (window.__testType === "full"
+                ? "確認臉部清楚後按「確認使用這張」，再按「下一步」才進下一張，不會自動跳；不滿意可返回重拍這一張。"
+                : "確認臉部清楚後按「使用這張」；不滿意可返回重拍。");
           });
           else $("btnUsePhoto").disabled = false;
         };
@@ -4215,22 +4292,23 @@
             else if (window.__applySidePhoto) window.__applySidePhoto(p.slot, p.data);
             return;
           }
-          /* 全面測依序：正臉→右邊側臉→左邊側臉，確認後自動進下一張（可開始 5 秒倒數） */
+          /* 全面測依序：正臉→右邊側臉→左邊側臉。
+             每張預覽確認後只存這一張、停在拍攝頁，按「下一步」才進下一張（不自動跳、不自動開相機）；
+             三張齊也只等使用者按「下一步」才進檢測中分析。 */
           if (p.slot === "front"){
             if (window.__resetSidePhotos) window.__resetSidePhotos();
             if (window.__applyFrontPhoto) window.__applyFrontPhoto(p.data);
-            window.__openLiveCamera("right");
+            var noteF = $("sideNote");
+            if (noteF) noteF.textContent = "第 1/3 張正臉 ✓ 已確認。請按下方「下一步」拍第 2/3 張右邊側臉（虛線框預覽＋5秒倒數），不會自動跳。";
           } else if (p.slot === "right"){
             if (window.__clearSidePhoto) window.__clearSidePhoto("left");
             if (window.__applySidePhoto) window.__applySidePhoto("right", p.data);
-            window.__openLiveCamera("left");
           } else {
             if (window.__applySidePhoto) window.__applySidePhoto("left", p.data);
-            /* 三張都確認後才進行分析，分析完成再進膚況問卷 */
-            if (window.__runFrontAnalyze) window.__runFrontAnalyze();
-            var note = $("sideNote");
-            if (note) note.scrollIntoView({ behavior:"smooth", block:"center" });
           }
+          if (window.__updateFullSeq) window.__updateFullSeq();
+          var nextBtn = $("btnFullNext");
+          if (nextBtn) nextBtn.scrollIntoView({ behavior:"smooth", block:"center" });
         });
         $("btnRetake").addEventListener("click", function(){
           if (!pending) return;
