@@ -1356,6 +1356,7 @@
                 <button class="btn gold" id="btnCountdown" type="button">開始倒數拍攝（5 秒）</button>
                 <button class="btn cyber" id="btnSnapNow" type="button">立即拍攝</button>
                 <button class="btn" id="btnCancelCount" type="button" hidden>取消倒數</button>
+                <button class="btn gold" id="btnRetryCam" type="button" hidden>重新開啟相機</button>
                 <button class="btn ghost" id="btnCloseCam" type="button">關閉相機</button>
                 <button class="btn gold" id="btnNativeCam" type="button" hidden>使用系統相機拍攝</button>
                 <button class="btn cyber" id="btnLiveAlbum" type="button" hidden>從相簿選擇照片</button>
@@ -3708,6 +3709,7 @@
         var stream = null, slot = "front", countTimer = null, counting = false, opening = false;
         /* 即時光源把關：預覽期間持續偵測，暖光/太暗/過曝鎖定拍攝，回到白光才解鎖 */
         var lightTimer = null, lightState = "checking", lightIssue = "", badStreak = 0, goodStreak = 0, camReadyFlag = false;
+        var lightWatchdog = null, sampleFailStreak = 0, frozenStreak = 0, lastVideoTime = -1, openToken = 0, btnMode = "live", watchdogRetry = 0;
         var lightCanvas = document.createElement("canvas"); lightCanvas.width = 144; lightCanvas.height = 192;
         var SLOT_INFO = {
           front: { title:"正臉拍攝", label:"正臉", seq:1, hint:"第 1 張正臉：請靠近鏡頭，讓臉部填滿虛線框，眼睛與下巴對齊虛線後，按「開始倒數拍攝（5 秒）」", cx:150, rx:104 },
@@ -3723,13 +3725,55 @@
         window.addEventListener("resize", syncOrientation);
         window.addEventListener("orientationchange", syncOrientation);
         function setBtns(mode){
-          /* mode: live | counting | fallback */
+          /* mode: live | counting | fallback | stuck（偵測逾時出路） */
+          btnMode = mode;
           $("btnCountdown").hidden = mode !== "live";
           $("btnSnapNow").hidden = mode !== "live";
           $("btnCancelCount").hidden = mode !== "counting";
           $("btnCloseCam").hidden = mode === "fallback";
-          $("btnNativeCam").hidden = mode !== "fallback";
-          $("btnLiveAlbum").hidden = mode !== "fallback";
+          $("btnRetryCam").hidden = !(mode === "stuck" || mode === "fallback");
+          $("btnNativeCam").hidden = !(mode === "fallback" || mode === "stuck");
+          $("btnLiveAlbum").hidden = !(mode === "fallback" || mode === "stuck");
+        }
+        function clearLightWatchdog(){
+          if (lightWatchdog){ clearTimeout(lightWatchdog); lightWatchdog = null; }
+        }
+        function enterLightStuck(reason){
+          if (panel.hidden) return;
+          if (counting) cancelCountdown();
+          lightState = "stuck"; lightIssue = reason || "timeout";
+          panel.dataset.lightState = "stuck";
+          panel.dataset.lightIssue = lightIssue;
+          var msg = "光線偵測逾時，無法確認目前光線。請確認在白光、光線明亮處，點「重新開啟相機」再試；也可以改用系統相機拍攝，或從相簿選擇照片。暖色光源仍不可檢測。";
+          var box = $("liveLightStatus");
+          if (box){ box.className = "livelight bad"; box.textContent = "⚠ " + msg; }
+          hint.textContent = "⚠ " + msg;
+          errEl.textContent = msg;
+          setBtns("stuck");
+          syncShootButtons();
+        }
+        function armLightWatchdog(ms){
+          clearLightWatchdog();
+          var token = openToken;
+          lightWatchdog = setTimeout(function(){
+            lightWatchdog = null;
+            if (token !== openToken || panel.hidden) return;
+            if (lightState === "ok" || lightState === "bad") return;
+            /* 先自動重試一次：重新 play＋強制取樣，仍無結果才給出路，不無限卡住 */
+            if (watchdogRetry < 1 && stream){
+              watchdogRetry += 1;
+              try { var pr2 = video.play(); if (pr2 && pr2.catch) pr2.catch(function(){}); } catch(e){}
+              if (video.videoWidth && video.readyState >= 2){
+                camReadyFlag = true;
+                startLightMonitor();
+                sampleLight(true);
+              }
+              if (lightState === "checking" || lightState === "stuck"){ armLightWatchdog(2000); return; }
+              return;
+            }
+            opening = false;
+            enterLightStuck(stream ? "timeout" : "no-stream");
+          }, ms || 3000);
         }
         function lightMessage(issue){
           if (issue === "warm") return "目前為暖色光源，不可檢測，請到白光、光線明亮處（室內請以白光檢測，不可用暖色光源）。回到白光後會自動解鎖拍攝。";
@@ -3753,6 +3797,7 @@
             box.textContent = state === "ok" ? "✓ 白光／自然光、光線明亮，可以拍攝" :
               state === "bad" ? "⚠ " + lightMessage(lightIssue) : lightMessage("");
           }
+          if ((state === "ok" || state === "bad") && btnMode === "stuck" && stream) setBtns("live");
           if (state === "bad"){
             if (wasCounting) cancelCountdown();
             hint.textContent = "⚠ " + lightMessage(lightIssue);
@@ -3764,7 +3809,18 @@
           syncShootButtons();
         }
         function sampleLight(force){
-          if (!stream || !video.videoWidth || panel.hidden) return null;
+          if (panel.hidden) return null;
+          if (!stream || !video.videoWidth || video.readyState < 2){
+            sampleFailStreak += 1;
+            if (sampleFailStreak >= 10 && lightState === "checking") enterLightStuck("video-not-ready");
+            return null;
+          }
+          /* 畫面凍結（currentTime 長時間不前進）視同未就緒，避免拿舊畫面判定 */
+          if (typeof video.currentTime === "number"){
+            if (video.currentTime === lastVideoTime) frozenStreak += 1;
+            else { frozenStreak = 0; lastVideoTime = video.currentTime; }
+            if (frozenStreak >= 14 && lightState === "checking"){ enterLightStuck("video-frozen"); return null; }
+          }
           var m = null;
           try {
             var vw = video.videoWidth, vh = video.videoHeight, target = 3 / 4, cw = vw, ch = vh;
@@ -3774,7 +3830,13 @@
             /* 與拍後把關同一套判定：臉外背景中性亮像素估色溫，避免膚色誤判暖光 */
             m = window.__analyzeLightSource ? window.__analyzeLightSource(lightCanvas) : null;
           } catch(e){ m = null; }
-          if (!m){ if (force) setLightState("checking", ""); return null; }
+          if (!m){
+            sampleFailStreak += 1;
+            if (sampleFailStreak >= 10 && lightState === "checking") enterLightStuck("sample-failed");
+            return null;
+          }
+          sampleFailStreak = 0;
+          clearLightWatchdog();
           panel.dataset.lightWarmRatio = m.warmRatio;
           panel.dataset.lightFaceLuminance = m.faceLuminance;
           if (m.lightOk){
@@ -3788,13 +3850,19 @@
           return m;
         }
         function startLightMonitor(){
-          if (lightTimer) return;
+          if (!lightTimer){
+            lightTimer = setInterval(function(){
+              try { sampleLight(false); } catch(e){ /* 單次例外不中斷偵測迴圈 */ }
+            }, 300);
+          }
           sampleLight(false);
-          lightTimer = setInterval(function(){ sampleLight(false); }, 300);
+          if (lightState === "checking" && !lightWatchdog) armLightWatchdog(3000);
         }
         function stopLightMonitor(){
           if (lightTimer){ clearInterval(lightTimer); lightTimer = null; }
+          clearLightWatchdog();
           badStreak = 0; goodStreak = 0; camReadyFlag = false;
+          sampleFailStreak = 0; frozenStreak = 0; lastVideoTime = -1; watchdogRetry = 0;
           lightState = "checking"; lightIssue = "";
           panel.dataset.lightState = "checking"; panel.dataset.lightIssue = "";
         }
@@ -3810,6 +3878,7 @@
           syncShootButtons();
         }
         function closeCam(){
+          openToken += 1; opening = false;
           cancelCountdown();
           stopLightMonitor();
           stopStream();
@@ -3822,6 +3891,8 @@
           stopLightMonitor();
           stopStream();
           panel.hidden = false;
+          var box = $("liveLightStatus");
+          if (box){ box.className = "livelight bad"; box.textContent = "⚠ " + msg; }
           errEl.textContent = msg;
           hint.textContent = "相機即時預覽無法使用，請改用系統相機拍攝，或從相簿選擇照片。";
           setBtns("fallback");
@@ -3856,17 +3927,29 @@
             return;
           }
           opening = true;
+          openToken += 1;
+          var myToken = openToken;
           stopLightMonitor();
           setBtns("live");
           setLightState("checking", "");
           syncShootButtons();
           hint.textContent = "相機開啟中，請允許使用前鏡頭…";
+          /* 權限視窗未回應也不無限卡：10 秒無結果給出路 */
+          armLightWatchdog(10000);
           navigator.mediaDevices.getUserMedia({
             video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 } },
             audio: false
           }).then(function(st){
+            if (myToken !== openToken){
+              st.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+              return;
+            }
             opening = false;
             stream = st;
+            watchdogRetry = 0;
+            st.getTracks().forEach(function(t){
+              t.addEventListener("ended", function(){ if (stream === st) enterLightStuck("track-ended"); });
+            });
             video.muted = true;
             video.setAttribute("playsinline", "");
             video.setAttribute("webkit-playsinline", "");
@@ -3881,12 +3964,17 @@
               startLightMonitor();
               syncShootButtons();
             }
-            video.addEventListener("loadeddata", camReady);
-            video.addEventListener("playing", camReady);
+            video.onloadeddata = camReady;
+            video.onplaying = camReady;
             camReady();
+            /* video 未就緒也先啟動監測＋3 秒看門狗，絕不停在「正在偵測」 */
+            startLightMonitor();
+            if (lightState === "checking") armLightWatchdog(3000);
             setBtns("live");
           }).catch(function(err){
+            if (myToken !== openToken) return;
             opening = false;
+            clearLightWatchdog();
             var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
             showFallback(denied
               ? "相機權限未開啟，無法使用即時預覽與倒數拍攝。請在瀏覽器設定允許相機，或改用下方備援方式。"
@@ -3974,6 +4062,11 @@
           cancelCountdown(); capture();
         });
         $("btnCloseCam").addEventListener("click", closeCam);
+        $("btnRetryCam").addEventListener("click", function(){
+          var s = slot;
+          closeCam();
+          window.__openLiveCamera(s);
+        });
         $("btnNativeCam").addEventListener("click", function(){
           var s = slot; closeCam(); window.__photoSlot = s;
           if (window.__openPicker) window.__openPicker("fPhotoCam");
