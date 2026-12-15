@@ -496,7 +496,7 @@
       .emptybot{ display:flex; justify-content:center; margin-bottom:6px; }
       @media (max-width:560px){
         .botassist{ right:8px; bottom:8px; }
-        .botassist .botic{ width:54px; }
+        .botassist .botic{ width:44px; }
         .botbubble{ max-width:146px; font-size:11.5px; padding:6px 9px; margin-right:2px; }
         .cardbot{ width:44px; top:-20px; right:10px; }
         .cardbot .botic{ width:44px; }
@@ -705,7 +705,7 @@
 
       /* ===== 雙軌報告／儀器流程整合 ===== */
       input[type="email"]{ width:100%; padding:11px 12px; border:1.5px solid var(--fieldline); border-radius:10px; background:var(--panel2); color:var(--ink); font-size:16px; font-family:inherit; }
-      .birthrow{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .birthrow{ display:grid; grid-template-columns:1.25fr 1fr; gap:8px; } .birthrow select{ min-width:0; padding-left:8px; padding-right:22px; font-size:15px; }
       .testtype{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
       .testtype button{ text-align:left; cursor:pointer; font-family:inherit; border:1.5px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:12px; padding:14px; min-height:76px; }
       .testtype button[aria-pressed="true"]{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset, 0 8px 18px rgba(4,14,32,.18); }
@@ -746,7 +746,7 @@
       .wallphoto{ position:relative; display:block; border-radius:8px; overflow:hidden; }
       .wallphoto img{ border-radius:0; }
       .dotlayer{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-      .dotlegend{ display:flex; align-items:center; justify-content:center; gap:5px; font-size:10.5px; color:var(--muted); margin-top:4px; line-height:1.35; }
+      .dotlegend{ display:flex; align-items:center; justify-content:center; gap:4px; font-size:10px; flex-wrap:wrap; color:var(--muted); margin-top:4px; line-height:1.35; }
       .dotlegend i{ width:9px; height:9px; border-radius:50%; flex:none; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
       .dotnote{ font-size:11.5px; color:var(--muted); margin:8px 2px 0; line-height:1.6; text-align:left; }
       .detailphoto .dotlegend{ justify-content:flex-start; margin-top:6px; font-size:12px; }
@@ -1148,7 +1148,9 @@
         </div>
 
         <div id="memberLoading">
-          <p class="member-sub">正在確認登入狀態，請稍候…</p>
+          <p class="member-sub" id="memberLoadingText">正在確認登入狀態，請稍候…</p>
+          <button class="member-primary" id="memberLoadingRetry" type="button" hidden>重新確認</button>
+          <button class="member-secondary" id="memberLoadingLogout" type="button" hidden>登出，重新登入</button>
         </div>
 
         <div id="memberAuth" hidden>
@@ -1294,8 +1296,8 @@
             <div>
               <label class="f">出生年月 <span class="req">*</span>（必填，只收年／月）</label>
               <div class="birthrow">
-                <select id="fBirthYear" aria-label="出生年（必填）" required aria-required="true"><option value="">出生年</option></select>
-                <select id="fBirthMonth" aria-label="出生月（必填）" required aria-required="true"><option value="">出生月</option></select>
+                <select id="fBirthYear" aria-label="出生年（必填）" required aria-required="true"><option value="">年</option></select>
+                <select id="fBirthMonth" aria-label="出生月（必填）" required aria-required="true"><option value="">月</option></select>
               </div>
             </div>
             <div>
@@ -1900,7 +1902,11 @@
         }
         var url = (window.URL && URL.createObjectURL) ? URL.createObjectURL(file) : null;
         var img = new Image();
+        var loadTimer = setTimeout(function(){
+          $("err2").textContent = "照片讀取逾時，沒有卡住：請點「進行檢測」重新拍一張，或從相簿換一張照片再試。";
+        }, 12000);
         img.onload = function(){
+          clearTimeout(loadTimer);
           /* iPhone 照片解析度很高，先縮到最長邊 1024 再存，避免 Safari 記憶體不足當掉 */
           try {
             var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
@@ -1923,6 +1929,7 @@
           window.__applyFrontPhoto(data);
         };
         img.onerror = function(){
+          clearTimeout(loadTimer);
           if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
           $("err2").textContent = "這張照片讀不出來（iPhone 的 HEIC 照片有時會這樣）。請點「進行檢測」直接拍一張，或從相簿換一張 JPG 照片再試。";
         };
@@ -1976,19 +1983,37 @@
           if (stageEl) stageEl.textContent = stages[stageIdx];
         }, 480);
         var img = new Image();
+        var analyzeDone = false;
+        function analyzeFail(msg){
+          if (analyzeDone) return; analyzeDone = true;
+          clearInterval(stageTimer);
+          wrap.classList.remove("scanning");
+          $("err2").textContent = msg;
+        }
+        var analyzeWatchdog = setTimeout(function(){
+          analyzeFail("照片分析逾時，沒有卡住：請按「開始照片分析」重試，或返回重拍換一張照片。");
+        }, 10000);
         img.onload = function(){
           setTimeout(function(){
+            if (analyzeDone) return;
+            try {
+              photoMetrics = analyzePhoto(img);
+            } catch (e) {
+              clearTimeout(analyzeWatchdog);
+              analyzeFail("照片分析失敗，沒有卡住：請按「開始照片分析」重試，或返回重拍換一張照片。");
+              return;
+            }
+            analyzeDone = true;
+            clearTimeout(analyzeWatchdog);
             clearInterval(stageTimer);
             wrap.classList.remove("scanning");
-            photoMetrics = analyzePhoto(img);
             showMetrics();
             if (!photoMetrics.lightOk) $("err2").textContent = window.__lightBlockMessage(photoMetrics);
           }, 1400);
         };
         img.onerror = function(){
-          clearInterval(stageTimer);
-          wrap.classList.remove("scanning");
-          $("err2").textContent = "照片分析讀取失敗，請重新拍一張或換一張照片再試。";
+          clearTimeout(analyzeWatchdog);
+          analyzeFail("照片分析讀取失敗，請重新拍一張或換一張照片再試。");
         };
         img.src = photoData;
       }
@@ -3011,6 +3036,11 @@
           analyzeDotPixels(img, function (data) {
             dotCache = { key: key, data: data };
             requestAnimationFrame(function () { paint(data); });
+          });
+        };
+        img.onerror = function () {
+          Array.prototype.forEach.call(document.querySelectorAll(".dotcount"), function (el) {
+            el.textContent = "未標示高信心位置・AI 估算";
           });
         };
         img.src = rep.photo;
@@ -6918,6 +6948,7 @@ var qrcode = function() {
           if (lower.indexOf("does not exist") !== -1 || lower.indexOf("could not find") !== -1 || lower.indexOf("schema cache") !== -1) {
             return "後台尚未完成建置，請站長先執行 supabase-setup.sql。";
           }
+          if (lower.indexOf("abort") !== -1) return "連線逾時，請確認網路後再按一次重試。";
           if (lower.indexOf("failed to fetch") !== -1 || lower.indexOf("network") !== -1) return "目前連不上後台，請確認網路後再試。";
           return text || fallback || "操作沒有完成，請稍後再試。";
         }
@@ -6928,11 +6959,15 @@ var qrcode = function() {
             "Content-Type": "application/json"
           };
           if (options.token) headers.Authorization = "Bearer " + options.token;
+          var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
           return fetch(baseUrl() + path, {
             method: options.method || "POST",
             headers: headers,
+            signal: ctrl ? ctrl.signal : undefined,
             body: options.body === undefined ? undefined : JSON.stringify(options.body)
-          }).then(function (res) {
+          }).then(function (res) { if (timer) clearTimeout(timer); return res; },
+                  function (err) { if (timer) clearTimeout(timer); throw err; }).then(function (res) {
             return res.text().then(function (raw) {
               var data = null;
               if (raw) {
@@ -7074,8 +7109,14 @@ var qrcode = function() {
               saveSession(null);
               profile = null;
               showGate("auth");
+            } else if (session) {
+              showGate("loading");
+              var lt = $("memberLoadingText");
+              if (lt) lt.textContent = "會員資料讀取失敗，沒有卡住：請按「重新確認」再試一次，或登出重新登入。";
+              if ($("memberLoadingRetry")) $("memberLoadingRetry").hidden = false;
+              if ($("memberLoadingLogout")) $("memberLoadingLogout").hidden = false;
             } else {
-              showGate(session ? "loading" : "auth");
+              showGate("auth");
             }
             setMsg(friendlyError(err), "error");
           });
@@ -7199,6 +7240,15 @@ var qrcode = function() {
           }
         }
         $("memberLogout").addEventListener("click", logout);
+        if ($("memberLoadingRetry")) $("memberLoadingRetry").addEventListener("click", function () {
+          $("memberLoadingRetry").hidden = true;
+          $("memberLoadingLogout").hidden = true;
+          var lt = $("memberLoadingText");
+          if (lt) lt.textContent = "正在確認登入狀態，請稍候…";
+          setMsg("");
+          loadProfileAndEnter("");
+        });
+        if ($("memberLoadingLogout")) $("memberLoadingLogout").addEventListener("click", logout);
         $("memberPendingLogout").addEventListener("click", logout);
         $("memberOtpForm").addEventListener("submit", function (event) {
           event.preventDefault();
@@ -7342,6 +7392,7 @@ var qrcode = function() {
           button.disabled = true;
           setAdminMsg("正在更新權限…");
           if (action === "reviewer" && !profile.is_owner) {
+            setBusy(false); button.disabled = false;
             setAdminMsg("只有擁有人可以指定或取消小編授權。", "error");
             return;
           }
@@ -7349,9 +7400,9 @@ var qrcode = function() {
             if (!profile.is_owner) { setBusy(false); setAdminMsg("只有擁有人可以編輯會員姓名。", "error"); return; }
             var target = members.filter(function (m) { return m.id === targetId; })[0];
             var input = window.prompt("請輸入這位會員的姓名", target ? displayMemberName(target) : "");
-            if (input === null) { setBusy(false); return; }
+            if (input === null) { setBusy(false); button.disabled = false; setAdminMsg(""); return; }
             var newName = input.trim().slice(0, 50);
-            if (!newName) { setBusy(false); setAdminMsg("姓名不可空白。", "error"); return; }
+            if (!newName) { setBusy(false); button.disabled = false; setAdminMsg("姓名不可空白。", "error"); return; }
             setBusy(true);
             setAdminMsg("正在儲存姓名…");
             rpc("set_skin_member_name", { target_id: targetId, name_value: newName }).then(function () {
