@@ -936,6 +936,22 @@
       }
       .lightwarn b{ color:#f0d992; }
       .livecam{ margin:0 auto 14px; max-width:430px; }
+      /* 頁面內全螢幕相機預覽：虛線臉框疊在即時畫面上 */
+      .livecam.fullscreen{
+        position:fixed; inset:0; z-index:999; max-width:none; margin:0;
+        background:linear-gradient(180deg,#071426,#0a1d36);
+        padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+        overflow-y:auto; overscroll-behavior:contain;
+        display:flex; flex-direction:column; align-items:center;
+      }
+      .livecam.fullscreen .livecam-title{ color:#f3e8cf; font-size:19px; margin:2px 0 10px; text-align:center; }
+      .livecam.fullscreen .livecam-stage{ width:min(94vw, calc((100dvh - 330px) * 3 / 4), 520px); flex:none; }
+      .livecam.fullscreen .livelight,.livecam.fullscreen .nativecam-hint{ width:min(94vw,520px); }
+      .livecam.fullscreen .nativecam-hint{ color:#f3e8cf; margin-top:18px; text-align:center; }
+      .livecam.fullscreen .livecam-btns{ width:min(94vw,520px); }
+      .livecam.fullscreen .livecam-err{ width:min(94vw,520px); text-align:center; }
+      .livecam.fullscreen .btn.ghost{ color:#f3e8cf; border-color:rgba(201,169,97,.7); background:rgba(255,255,255,.06); }
+      body.cam-open{ overflow:hidden; }
       .livecam[hidden]{ display:none !important; }
       .livecam-title{ font-size:16px; font-weight:900; letter-spacing:.04em; margin:0 0 8px; }
       .livecam-stage{
@@ -1389,7 +1405,7 @@
                 <button class="btn gold" id="btnCamera" type="button">進行檢測</button>
                 <button class="btn cyber" id="btnAlbum" type="button">從相簿選擇照片</button>
               </div>
-              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會直接自動開啟全螢幕相機拍照：請直握手機、臉部置於畫面中央拍攝，拍完回來預覽確認；也可以從相簿選照片。微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
+              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「進行檢測」會開啟全螢幕相機預覽：請直握手機、臉部對齊虛線框，按「5秒拍照偵測」倒數拍照，拍完預覽確認；也可以從相簿選照片。微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
             </div>
             <div id="photoHas" class="hidden">
               <div class="scanwrap" id="scanwrap">
@@ -1414,7 +1430,7 @@
             <input type="file" id="fPhotoCam" accept="image/*" capture="user" class="filepick" aria-hidden="true" tabindex="-1" />
             <input type="file" id="fPhoto" accept="image/*" class="filepick" aria-hidden="true" tabindex="-1" />
             <div class="sidearea hidden" id="sideArea">
-              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張按「進行檢測」直接開啟全螢幕相機拍攝、拍完預覽確認：<b>第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉</b>，確認後自動進下一張；三張都確認後才進行分析與膚況問卷。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
+              <p class="sub" style="margin:0 0 10px;">全面測依序拍三張，每張開啟全螢幕相機預覽、臉部對齊虛線框按「5秒拍照偵測」、拍完預覽確認：<b>第 1 張正臉 → 第 2 張右邊側臉 → 第 3 張左邊側臉</b>，確認後自動進下一張；三張都確認後才進行分析與膚況問卷。側臉僅供美容師參考，評分仍以正臉與問卷為主，不宣稱與儀器三角度量測等效。</p>
               <p class="sub" id="fullSeqStatus" style="margin:0 0 10px; font-weight:700;">拍攝進度：第 1 張正臉（尚未拍攝）</p>
               <div class="sidegrid">
                 <div>
@@ -3744,6 +3760,8 @@
         var panel = $("liveCam"), video = $("liveVideo"), hint = $("liveCamHint"),
             title = $("liveCamTitle"), countEl = $("countNum"), errEl = $("liveCamErr");
         if (!panel || !video) return;
+        /* 全螢幕預覽移到 body 層，避免被卡片/閘門容器裁切或遮擋 */
+        document.body.appendChild(panel);
         var stream = null, slot = "front", countTimer = null, counting = false, opening = false;
         /* 預設前鏡頭，受測者可自行切換前/後鏡頭；選擇在本次檢測三張間保留 */
         var facing = "user", switching = false;
@@ -3776,7 +3794,7 @@
           $("btnCountdown").hidden = mode !== "live";
           $("btnSnapNow").hidden = mode !== "live";
           $("btnCancelCount").hidden = mode !== "counting";
-          $("btnCloseCam").hidden = native;
+          $("btnCloseCam").hidden = false;
           $("btnRetryCam").hidden = mode !== "stuck";
           $("btnNativeCam").hidden = !(native || mode === "stuck");
           $("btnLiveAlbum").hidden = !(native || mode === "stuck");
@@ -3933,6 +3951,8 @@
           stopLightMonitor();
           stopStream();
           panel.hidden = true;
+          panel.classList.remove("fullscreen");
+          document.body.classList.remove("cam-open");
           errEl.textContent = "";
         }
         window.__closeLiveCamera = closeCam;
@@ -3947,11 +3967,12 @@
           stopStream();
           nativeMode = true;
           panel.hidden = false;
+          panel.classList.add("fullscreen");
+          document.body.classList.add("cam-open");
           panel.dataset.mode = "native";
           errEl.textContent = "";
           $("nativeCamHint").textContent = NATIVE_HINT[slot] || NATIVE_HINT.front;
           setBtns("native");
-          panel.scrollIntoView({ behavior:"smooth", block:"center" });
         }
         function applySlot(s){
           slot = SLOT_INFO[s] ? s : "front";
@@ -3978,6 +3999,8 @@
           stopStream();
           facing = mode;
           panel.hidden = false;
+          panel.classList.add("fullscreen");
+          document.body.classList.add("cam-open");
           panel.dataset.mode = "live";
           setBtns("live");
           setLightState("checking", "");
@@ -4038,18 +4061,14 @@
           });
         }
         window.__openLiveCamera = function(s){
-          /* 按「進行檢測」直接自動開啟原生全螢幕相機拍照，不再走即時預覽、
-             權限警告或中間按鈕；必須在點按當下同步觸發 capture 欄位，
-             iPhone/Android 才會直接跳全螢幕相機。 */
+          /* 按「進行檢測」開啟頁面內全螢幕相機預覽，虛線臉框疊在即時畫面上；
+             權限被拒或不支援即時預覽時，自動轉原生全螢幕相機備援，不跳警告擋人。 */
           applySlot(s);
           window.__photoSlot = slot;
           errEl.textContent = "";
-          nativeMode = true;
-          closeCam();
-          var fc = $("fPhotoCam");
-          if (fc) fc.setAttribute("capture", "user");
-          if (window.__openPicker) window.__openPicker("fPhotoCam");
-          else if (fc){ try { fc.value = ""; } catch(e){} fc.click(); }
+          if (nativeMode){ showNativeMode(); return; }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showNativeMode(); return; }
+          startCamera(facing, false, null);
         };
         function capture(){
           if (stream && video.videoWidth){
