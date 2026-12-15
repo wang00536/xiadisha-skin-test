@@ -1313,7 +1313,7 @@
           </div>
           <label class="consent">
             <input type="checkbox" id="fConsent" required aria-required="true" />
-            <span>（必填）我同意提供蓮馥生技有限公司本次填寫的資料與臉部照片，用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析，本人可隨時向門店要求刪除我的報告與照片。</span>
+            <span>（必填）我同意提供蓮馥生技有限公司本次填寫的資料與臉部照片，用於膚況評估、產生個人保養建議報告，並彙整至門店後台供後續保養諮詢使用。我了解照片僅用於本次檢測分析。</span>
           </label>
           <div class="err" id="err1" role="alert"></div>
           <div class="btnrow stickybar">
@@ -2777,10 +2777,11 @@
       };
       var dotCache = { key: "", data: null };
       function dotTarget(score) {
-        if (score >= 90) return 6;
-        return Math.max(12, Math.min(120, Math.round((100 - score) * 1.6)));
+        if (score >= 90) return 0;
+        return Math.max(0, Math.min(56, Math.round((100 - score) * 0.85)));
       }
-      /* 分析一次：中心方形裁切（與卡片 object-fit:cover 對齊），240x240 像素格共用 */
+      /* 分析一次：中心方形裁切（與卡片 object-fit:cover 對齊），240x240 像素格共用。
+         嚴格標示：只標高信心位置，寧可少標、不可亂標；不為湊點數降低門檻。 */
       function analyzeDotPixels(img, cb) {
         var S = 240, cv = document.createElement("canvas");
         cv.width = S; cv.height = S;
@@ -2791,94 +2792,175 @@
         var d;
         try { d = ctx.getImageData(0, 0, S, S).data; } catch (e) { cb(null); return; }
         function px(x, y) {
-          x = Math.max(0, Math.min(S - 1, x)); y = Math.max(0, Math.min(S - 1, y));
+          x = Math.max(0, Math.min(S - 1, Math.round(x))); y = Math.max(0, Math.min(S - 1, Math.round(y)));
           var i = (y * S + x) * 4; return [d[i], d[i + 1], d[i + 2]];
         }
         function lum(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
-        /* 臉部中位亮度（橢圓內膚色像素） */
-        var faceLums = [];
-        for (var y0 = 0; y0 < S; y0 += 4) for (var x0 = 0; x0 < S; x0 += 4) {
-          var dx0 = (x0 / S - 0.5) / 0.36, dy0 = (y0 / S - 0.47) / 0.39;
-          if (dx0 * dx0 + dy0 * dy0 > 1) continue;
-          var c0 = px(x0, y0);
-          if (c0[0] > 70 && c0[0] >= c0[1] - 12) faceLums.push(lum(c0));
+        function median(a) { if (!a.length) return 0; a = a.slice().sort(function (p, q) { return p - q; }); return a[Math.floor(a.length / 2)]; }
+        /* 膚色判定（嚴格）：排除頭髮、眼鏡框、眉毛、背景、衣服、白反光 */
+        function isSkin(c) {
+          var r = c[0], g = c[1], b = c[2], L = lum(c), mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          return r > 78 && g > 42 && b > 24 && r > g + 10 && g >= b - 4 && r > b + 18 &&
+                 mx - mn > 16 && mx - mn < 118 && L > 52 && L < 242 &&
+                 b > r * 0.42 && (r - b) / Math.max(1, r + g + b) < 0.24; /* 排除木色背景 */
         }
-        faceLums.sort(function (a, b) { return a - b; });
-        var medL = faceLums.length ? faceLums[Math.floor(faceLums.length / 2)] : 150;
+        /* 臉部對齊：以膚色像素估臉部範圍（中央區取樣＋離群修剪），不用固定橢圓硬套 */
+        var pts = [];
+        for (var y0 = 6; y0 < S - 6; y0 += 2) for (var x0 = 6; x0 < S - 6; x0 += 2) {
+          var nx0 = x0 / S, ny0 = y0 / S;
+          if (nx0 < 0.10 || nx0 > 0.90 || ny0 < 0.03 || ny0 > 0.94) continue;
+          if (isSkin(px(x0, y0))) pts.push([x0, y0]);
+        }
+        var fx0 = 0.16, fx1 = 0.84, fy0 = 0.06, fy1 = 0.92; /* 找不到膚色時的保守預設 */
+        if (pts.length > 220) {
+          for (var iter = 0; iter < 2; iter++) {
+            var mxp = 0, myp = 0;
+            pts.forEach(function (q) { mxp += q[0]; myp += q[1]; });
+            mxp /= pts.length; myp /= pts.length;
+            var vx = 0, vy = 0;
+            pts.forEach(function (q) { vx += (q[0] - mxp) * (q[0] - mxp); vy += (q[1] - myp) * (q[1] - myp); });
+            var sdx = Math.sqrt(vx / pts.length), sdy = Math.sqrt(vy / pts.length);
+            pts = pts.filter(function (q) {
+              return Math.abs(q[0] - mxp) < 1.85 * sdx && Math.abs(q[1] - myp) < 1.85 * sdy;
+            });
+          }
+          var xs = pts.map(function (q) { return q[0]; }).sort(function (a, b) { return a - b; });
+          var ys = pts.map(function (q) { return q[1]; }).sort(function (a, b) { return a - b; });
+          function pct(a, f) { return a[Math.min(a.length - 1, Math.max(0, Math.floor(a.length * f)))] / S; }
+          fx0 = pct(xs, 0.012); fx1 = pct(xs, 0.988); fy0 = pct(ys, 0.008); fy1 = pct(ys, 0.992);
+          /* 膚色範圍不含額頭上緣與下巴邊，略向外擴並夾限 */
+          var fw0 = fx1 - fx0, fh0 = fy1 - fy0;
+          fx0 = Math.max(0.02, fx0 - fw0 * 0.03); fx1 = Math.min(0.98, fx1 + fw0 * 0.03);
+          fy0 = Math.max(0.01, fy0 - fh0 * 0.07); fy1 = Math.min(0.99, fy1 + fh0 * 0.04);
+        }
+        var FW = Math.max(0.2, fx1 - fx0), FH = Math.max(0.25, fy1 - fy0);
+        /* 臉部基準：中位亮度與泛紅基準（額頭＋雙頰膚色） */
+        var faceLums = [], redBase = [], cheekLums = [];
+        for (var y1 = 4; y1 < S - 4; y1 += 3) for (var x1 = 4; x1 < S - 4; x1 += 3) {
+          var gx = (x1 / S - fx0) / FW, gy = (y1 / S - fy0) / FH;
+          if (gx < 0.06 || gx > 0.94 || gy < 0.04 || gy > 0.96) continue;
+          var c1 = px(x1, y1);
+          if (!isSkin(c1)) continue;
+          faceLums.push(lum(c1));
+          if ((gy > 0.08 && gy < 0.28) || (gy > 0.48 && gy < 0.72)) redBase.push((c1[0] - c1[1]) / Math.max(1, c1[0] + c1[1]));
+          if (gy > 0.52 && gy < 0.72 && ((gx > 0.10 && gx < 0.34) || (gx > 0.66 && gx < 0.90))) cheekLums.push(lum(c1));
+        }
+        var medL = faceLums.length ? median(faceLums) : 150;
+        var medRed = redBase.length ? median(redBase) : 0.10;
+        var cheekL = cheekLums.length ? median(cheekLums) : medL;
         var cand = {};
         Object.keys(DOT_COLORS).forEach(function (k) { cand[k] = []; });
         function push(id, x, y, v) { if (v > 0) cand[id].push({ x: x / S, y: y / S, v: v }); }
-        for (var y = 4; y < S - 4; y += 3) {
-          for (var x = 4; x < S - 4; x += 3) {
-            var nx = x / S, ny = y / S;
-            var dx = (nx - 0.5) / 0.36, dy = (ny - 0.47) / 0.39;
-            if (dx * dx + dy * dy > 0.92) continue; /* 只標臉部橢圓內 */
-            if (ny > 0.335 && ny < 0.455 && Math.abs(nx - 0.5) > 0.055) continue; /* 眼鏡/眼睛帶排除（鼻樑除外） */
-            var c = px(x, y), r = c[0], g = c[1], b = c[2], L = lum(c);
-            var nb = [px(x - 7, y), px(x + 7, y), px(x, y - 7), px(x, y + 7)];
-            var nbL = (lum(nb[0]) + lum(nb[1]) + lum(nb[2]) + lum(nb[3])) / 4;
-            var darkLocal = nbL - L;                 /* 比周邊暗 */
+        var RING = [[9,0],[-9,0],[0,9],[0,-9],[7,7],[-7,7],[7,-7],[-7,-7],[13,0],[-13,0],[0,13],[0,-13]];
+        for (var y = 6; y < S - 6; y += 2) {
+          for (var x = 6; x < S - 6; x += 2) {
+            var gx2 = (x / S - fx0) / FW, gy2 = (y / S - fy0) / FH;
+            if (gx2 < 0.045 || gx2 > 0.955 || gy2 < 0.03 || gy2 > 0.975) continue;
+            /* 臉型橢圓（依偵測臉框）外一律不標 */
+            var ex = (gx2 - 0.5) / 0.485, ey = (gy2 - 0.5) / 0.5;
+            if (ex * ex + ey * ey > 1) continue;
+            /* 嚴格排除區：眉毛＋眼睛＋眼鏡整帶、嘴唇、鼻孔 */
+            if (gy2 > 0.285 && gy2 < 0.455) continue;
+            if (gy2 > 0.69 && gy2 < 0.90 && gx2 > 0.32 && gx2 < 0.68) continue;
+            if (gy2 > 0.615 && gy2 < 0.705 && gx2 > 0.435 && gx2 < 0.565) continue;
+            /* 中心 3x3 平均，降噪 */
+            var cr = 0, cg = 0, cb2 = 0;
+            for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+              var pc = px(x + ox, y + oy); cr += pc[0]; cg += pc[1]; cb2 += pc[2];
+            }
+            cr /= 9; cg /= 9; cb2 /= 9;
+            var L = lum([cr, cg, cb2]);
+            if (L > 238) continue; /* 鏡片/皮膚強反光不標 */
+            /* 周邊環：須大多為膚色，否則視為頭髮/眼鏡/背景/陰影邊緣，整點排除 */
+            var ringL = [], ringRed = [], ringSkin = 0;
+            for (var ri = 0; ri < RING.length; ri++) {
+              var rc = px(x + RING[ri][0], y + RING[ri][1]);
+              ringL.push(lum(rc));
+              ringRed.push((rc[0] - rc[1]) / Math.max(1, rc[0] + rc[1]));
+              if (isSkin(rc)) ringSkin++;
+            }
+            if (ringSkin < 6) continue; /* 周邊膚色太少=頭髮/眼鏡/背景/陰影邊緣 */
+            var strictRing = ringSkin >= 9; /* 一般項目須 12 點中至少 9 點膚色；大片泛紅放寬至 6 */
+            var ringMedL = median(ringL), ringMedRed = median(ringRed);
+            var darkLocal = ringMedL - L;                    /* 比周邊膚色暗多少 */
+            var redRatio = (cr - cg) / Math.max(1, cr + cg);
+            var redExcess = redRatio - ringMedRed;           /* 比周邊更紅多少 */
             var grad = Math.abs(lum(px(x + 3, y)) - lum(px(x - 3, y))) +
-                       Math.abs(lum(px(x, y + 3)) - lum(px(x, y - 3))); /* 高頻紋理 */
-            var redRatio = (r - g) / Math.max(1, r + g);
-            var skinLike = r > 62 && r >= g - 14 && g >= b - 22 && L > 42 && L < 248;
-            var nbSkin = nbL > 88;
-            var cheek = ny > 0.46 && ny < 0.74 && ((nx > 0.17 && nx < 0.42) || (nx > 0.58 && nx < 0.83));
-            var foreheadZ = ny > 0.13 && ny < 0.32 && nx > 0.30 && nx < 0.70;
-            var noseZ = nx > 0.415 && nx < 0.585 && ny > 0.46 && ny < 0.69;
-            var noseWing = ny > 0.52 && ny < 0.72 && ((nx > 0.34 && nx < 0.46) || (nx > 0.54 && nx < 0.66));
-            var underEye = ny >= 0.455 && ny < 0.57 && ((nx > 0.21 && nx < 0.43) || (nx > 0.57 && nx < 0.79));
-            var nasoZ = ny > 0.58 && ny < 0.82 && ((nx > 0.33 && nx < 0.45) || (nx > 0.55 && nx < 0.67));
-            var eyeCorner = ny > 0.40 && ny < 0.52 && ((nx > 0.16 && nx < 0.26) || (nx > 0.74 && nx < 0.84));
-            if (skinLike) {
-              if (redRatio > 0.13 && (cheek || foreheadZ || (ny > 0.66 && ny < 0.86)))
-                push("sensitive", x, y, (redRatio - 0.13) * 4 + (cheek ? 0.12 : 0));
-              if (darkLocal > 9 && r > b + 6 && (cheek || foreheadZ || noseWing))
-                push("spot", x, y, darkLocal / 42 + (r - b) / 220);
-              if (darkLocal > 7 && r > b && (cheek || foreheadZ || nasoZ))
-                push("pigment", x, y, darkLocal / 46 + (r - b) / 260);
-              if (L < medL - 14 && (cheek || foreheadZ) && darkLocal > 2)
-                push("tone", x, y, (medL - L) / 90 + darkLocal / 70);
-              if (redRatio > 0.17 && r > 118 && (cheek || foreheadZ || noseZ || (ny > 0.68 && ny < 0.88)))
-                push("acne", x, y, (redRatio - 0.17) * 4.5 + (r - 118) / 160 + Math.max(0, darkLocal) / 60);
-              if (underEye && L < medL - 8)
-                push("darkcircle", x, y, (medL - L) / 70 + Math.max(0, b - r * 0.72) / 90 + Math.max(0, darkLocal) / 60);
-              if ((foreheadZ || eyeCorner || nasoZ) && grad > 26)
-                push("wrinkle", x, y, grad / 95 + Math.max(0, darkLocal) / 55);
-              if (foreheadZ && grad > 24)
-                push("forehead", x, y, grad / 90 + Math.max(0, darkLocal) / 55);
-              if (nasoZ && (grad > 22 || darkLocal > 10))
-                push("nasolabial", x, y, grad / 100 + Math.max(0, darkLocal) / 45);
-              if ((noseWing || cheek) && darkLocal > 11 && grad > 18)
-                push("pores", x, y, darkLocal / 40 + grad / 130);
-              var oily = L > medL + 26 && (Math.max(r, g, b) - Math.min(r, g, b)) < 52;
-              if ((foreheadZ || noseZ || cheek) && (grad > 30 || oily))
-                push("skintype", x, y, grad / 110 + (oily ? 0.35 : 0));
+                       Math.abs(lum(px(x, y + 3)) - lum(px(x, y - 3)));
+            var centerSkin = isSkin([cr, cg, cb2]) || redRatio > 0.17 || (cr > cg + 8 && cg > cb2 && L < ringMedL);
+            var wideL = (lum(px(x - 4, y)) + lum(px(x + 4, y)) + lum(px(x, y - 4)) + lum(px(x, y + 4)) + L) / 5;
+            var cheek = gy2 > 0.47 && gy2 < 0.75 && ((gx2 > 0.07 && gx2 < 0.40) || (gx2 > 0.60 && gx2 < 0.93));
+            var foreheadZ = gy2 > 0.06 && gy2 < 0.275 && gx2 > 0.24 && gx2 < 0.76;
+            var noseZ = gx2 > 0.405 && gx2 < 0.595 && gy2 > 0.455 && gy2 < 0.68;
+            var noseWing = gy2 > 0.50 && gy2 < 0.72 && ((gx2 > 0.30 && gx2 < 0.44) || (gx2 > 0.56 && gx2 < 0.70));
+            var underEye = gy2 >= 0.475 && gy2 < 0.565 && ((gx2 > 0.13 && gx2 < 0.41) || (gx2 > 0.59 && gx2 < 0.87));
+            var nasoZ = gy2 > 0.56 && gy2 < 0.84 && ((gx2 > 0.27 && gx2 < 0.39) || (gx2 > 0.61 && gx2 < 0.73));
+            var eyeCorner = gy2 > 0.505 && gy2 < 0.56 && ((gx2 > 0.05 && gx2 < 0.17) || (gx2 > 0.83 && gx2 < 0.95));
+            var chinZ = gy2 > 0.90 && gy2 < 0.97 && gx2 > 0.32 && gx2 < 0.68;
+            if (centerSkin) {
+              /* 敏感：明顯泛紅，絕對值＋臉部基準＋周邊對比三條件同時成立 */
+              if ((cheek || foreheadZ || chinZ) && redRatio > 0.21 && redRatio > medRed + 0.075 && redExcess > 0.042)
+                push("sensitive", x, y, (redRatio - 0.21) * 5 + redExcess * 3);
+              /* 斑點：明顯深於周邊膚色的棕色斑塊中心 */
+              if (strictRing && !underEye && gy2 >= 0.50 && (cheek || noseWing) && darkLocal > 27 && ringMedL - wideL > 13 && L < ringMedL * 0.83 && cr > cb2 + 12)
+                push("spot", x, y, darkLocal / 30 + (cr - cb2) / 160);
+              if (strictRing && !underEye && ((gy2 >= 0.50 && (cheek || nasoZ)) || (foreheadZ && darkLocal > 40)) && darkLocal > 25 && ringMedL - wideL > 12 && L < ringMedL * 0.85 && cr > cb2 + 8)
+                push("pigment", x, y, darkLocal / 32 + (cr - cb2) / 200);
+              /* 色素/暗沉：整體明顯低於臉部中位且局部也暗 */
+              if (strictRing && !underEye && ((gy2 >= 0.50 && cheek) || foreheadZ) && L < medL - 31 && wideL < medL - (foreheadZ ? 34 : 24) && darkLocal > 11)
+                push("tone", x, y, (medL - L) / 60 + darkLocal / 55);
+              /* 痘痘：紅腫亮點中心（高紅＋比周邊紅得多） */
+              if ((cheek || foreheadZ || noseZ || chinZ) && redRatio > 0.235 && cr > 132 && redExcess > 0.068)
+                push("acne", x, y, (redRatio - 0.235) * 6 + redExcess * 3.5);
+              /* 黑眼圈：眼下明顯暗沉（低於臉中位與臉頰基準） */
+              if (strictRing && underEye && L < medL - 33 && L < cheekL - 27 && darkLocal > 8)
+                push("darkcircle", x, y, (medL - L) / 50 + darkLocal / 55);
+              /* 皺紋：紋理線條高頻峰值＋線條本身偏暗 */
+              if (strictRing && isSkin([cr, cg, cb2]) && (foreheadZ || eyeCorner || nasoZ) && grad > 62 && darkLocal > 13)
+                push("wrinkle", x, y, grad / 70 + darkLocal / 50);
+              if (strictRing && isSkin([cr, cg, cb2]) && foreheadZ && grad > 60 && darkLocal > 13)
+                push("forehead", x, y, grad / 68 + darkLocal / 50);
+              if (strictRing && isSkin([cr, cg, cb2]) && nasoZ && grad > 54 && darkLocal > 15)
+                push("nasolabial", x, y, grad / 75 + darkLocal / 42);
+              if (strictRing && isSkin([cr, cg, cb2]) && (foreheadZ || noseZ || cheek) && grad > 72 && darkLocal > 10)
+                push("skintype", x, y, grad / 85);
             }
-            /* 深色小點（黑頭/毛孔）：本身暗、周邊是膚色才算，排除頭髮與眼鏡框 */
-            if (nbSkin && darkLocal > 20 && L < nbL * 0.72) {
-              if (noseZ) push("blackhead", x, y, darkLocal / 38);
-              if (noseWing || (cheek && nx > 0.24 && nx < 0.76)) push("pores", x, y, darkLocal / 44 + 0.15);
+            /* 毛孔/黑頭：局部暗點中心，周邊膚色對比達嚴格門檻（頭髮/眼鏡框已被環膚色檢查排除） */
+            if (strictRing && !underEye && gy2 >= 0.50 && darkLocal > 34 && L < ringMedL * 0.74 && grad > 34) {
+              if (noseZ && gy2 > 0.54) push("blackhead", x, y, darkLocal / 30);
+              if (noseWing || (cheek && gx2 > 0.16 && gx2 < 0.84)) push("pores", x, y, darkLocal / 34);
             }
+            if (strictRing && noseZ && gy2 > 0.54 && darkLocal > 42 && L < ringMedL * 0.66)
+              push("blackhead", x, y, darkLocal / 26);
           }
         }
         Object.keys(cand).forEach(function (k) {
           cand[k].sort(function (a, b2) { return b2.v - a.v; });
-          cand[k] = cand[k].slice(0, 900);
+          cand[k] = cand[k].slice(0, 600);
         });
-        cb({ cand: cand, imgW: img.naturalWidth, imgH: img.naturalHeight, cropX: sx, cropY: sy, cropSide: side });
+        cb({ faceBox: [fx0, fy0, fx1, fy1], cand: cand, imgW: img.naturalWidth, imgH: img.naturalHeight, cropX: sx, cropY: sy, cropSide: side });
       }
+      /* 選點：相鄰候選合併成簇中心（加權平均），上限從嚴，不湊數 */
       function selectDots(list, score) {
-        var target = dotTarget(score), out = [], minDist = score >= 90 ? 0.09 : score < 45 ? 0.021 : score < 65 ? 0.027 : 0.034;
-        for (var i = 0; i < list.length && out.length < target; i++) {
-          var p = list[i], ok = true;
-          for (var j = 0; j < out.length; j++) {
-            var ddx = p.x - out[j].x, ddy = p.y - out[j].y;
-            if (ddx * ddx + ddy * ddy < minDist * minDist) { ok = false; break; }
+        if (score >= 90) return [];
+        var target = Math.max(0, Math.min(56, Math.round((100 - score) * 0.85)));
+        var minDist = 0.038, clusters = [];
+        for (var i = 0; i < list.length && clusters.length < target; i++) {
+          var p = list[i], hit = null;
+          for (var j = 0; j < clusters.length; j++) {
+            var ddx = p.x - clusters[j].x, ddy = p.y - clusters[j].y;
+            if (ddx * ddx + ddy * ddy < minDist * minDist) { hit = clusters[j]; break; }
           }
-          if (ok) out.push(p);
+          if (hit) {
+            var w = Math.max(0.15, p.v);
+            hit.x = (hit.x * hit.w + p.x * w) / (hit.w + w);
+            hit.y = (hit.y * hit.w + p.y * w) / (hit.w + w);
+            hit.w += w;
+          } else {
+            clusters.push({ x: p.x, y: p.y, v: p.v, w: Math.max(0.15, p.v) });
+          }
         }
-        return out;
+        return clusters;
       }
       function paintDotCanvases(rep) {
         if (!rep || !rep.photo) return;
@@ -2895,7 +2977,7 @@
             var ctx = cv.getContext("2d");
             ctx.clearRect(0, 0, cv.width, cv.height);
             var full = cv.getAttribute("data-dotfull") === "1";
-            var rad = Math.max(2.6 * dpr, Math.min(5.2 * dpr, w * dpr * 0.016));
+            var rad = Math.max(1.7 * dpr, Math.min(3.1 * dpr, w * dpr * 0.0105));
             dots.forEach(function (p) {
               var fx = p.x, fy = p.y;
               if (full) { /* 詳情照為原圖比例：方形裁切座標換算回全圖 */
@@ -2904,14 +2986,14 @@
               }
               var cxp = fx * cv.width, cyp = fy * cv.height;
               ctx.beginPath(); ctx.arc(cxp, cyp, rad, 0, Math.PI * 2);
-              ctx.globalAlpha = 0.82; ctx.fillStyle = DOT_COLORS[id] || "#e53935"; ctx.fill();
-              ctx.globalAlpha = 0.95; ctx.lineWidth = Math.max(1, dpr * 0.9);
+              ctx.globalAlpha = 0.88; ctx.fillStyle = DOT_COLORS[id] || "#e53935"; ctx.fill();
+              ctx.globalAlpha = 0.95; ctx.lineWidth = Math.max(0.7, dpr * 0.65);
               ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.globalAlpha = 1;
             });
             var card = cv.closest ? cv.closest("[data-dotcard]") : null;
             var legend = card ? card.querySelector(".dotlegend .dotcount") : null;
             if (legend) {
-              legend.textContent = dots.length === 0 ? "未見明顯問題・AI 估算"
+              legend.textContent = dots.length === 0 ? (score >= 90 ? "未見明顯問題・AI 估算" : "未標示高信心位置・AI 估算")
                 : (score >= 90 ? "未見明顯問題・AI 估算" : "標示 " + dots.length + " 處・AI 估算");
             }
           });
@@ -2979,7 +3061,7 @@
               '<div class="cap">' + ALLMAP[id].name + " <span>" + rep.scores[id] + "</span> 分</div>" +
               (rep.photo ? dotLegendHtml(id, rep.scores[id]) : "") + "</button>";
           }).join("") + "</div>" +
-          (rep.photo ? '<p class="dotnote">每張卡的彩色點依該項問題的照片像素位置估算標示（分數越低標示越多），只標臉部範圍；點位為 AI 估算、非醫療診斷，準確度未經真人驗證。點卡片可看該項詳情，原八項（膚質／額頭細紋／法令紋／色斑等）詳情照同樣有對應色點。</p>' : "");
+          (rep.photo ? '<p class="dotnote">每張卡的彩色點只標示高信心位置（嚴格門檻，寧可少標不亂標，標示處數照實），只標臉部範圍並排除眼鏡、頭髮、眉毛、嘴唇與背景；點位為像素 AI 估算、非醫療診斷，真人準確度未經驗證。點卡片可看該項詳情，原八項（膚質／額頭細紋／法令紋／色斑等）詳情照同樣有對應色點。</p>' : "");
         bindDimClicks(rep, $("cardWall"));
         paintDotCanvases(rep);
         ["trackSummary", "trackDevice", "trackExisting"].forEach(function (tid) {
