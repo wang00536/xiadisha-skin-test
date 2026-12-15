@@ -1355,6 +1355,7 @@
               <div class="livecam-btns">
                 <button class="btn gold" id="btnCountdown" type="button">開始倒數拍攝（5 秒）</button>
                 <button class="btn cyber" id="btnSnapNow" type="button">立即拍攝</button>
+                <button class="btn cyber" id="btnSwitchCam" type="button">切換後鏡頭</button>
                 <button class="btn" id="btnCancelCount" type="button" hidden>取消倒數</button>
                 <button class="btn gold" id="btnRetryCam" type="button" hidden>重新開啟相機</button>
                 <button class="btn ghost" id="btnCloseCam" type="button">關閉相機</button>
@@ -1381,7 +1382,7 @@
                 <button class="btn gold" id="btnCamera" type="button">開啟前鏡頭拍照</button>
                 <button class="btn cyber" id="btnAlbum" type="button">從相簿選擇照片</button>
               </div>
-              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「開啟前鏡頭拍照」會開啟直幅即時預覽：請直握手機，把臉對齊虛線框，按「開始倒數拍攝」5 秒後自動拍攝，也可以立即拍攝。若相機無法開啟，可改用系統相機或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
+              <p class="sub" style="margin:12px auto 0; max-width:430px;">點「開啟前鏡頭拍照」會開啟直幅即時預覽：請直握手機，把臉對齊虛線框，按「開始倒數拍攝」5 秒後自動拍攝，也可以立即拍攝；預覽中可按「切換後鏡頭／切換前鏡頭」自行切換。若相機無法開啟，可改用系統相機或從相簿選照片；微信等 App 內沒反應時，請改用 Safari 開啟本頁。</p>
             </div>
             <div id="photoHas" class="hidden">
               <div class="scanwrap" id="scanwrap">
@@ -3707,6 +3708,8 @@
             title = $("liveCamTitle"), countEl = $("countNum"), errEl = $("liveCamErr");
         if (!panel || !video) return;
         var stream = null, slot = "front", countTimer = null, counting = false, opening = false;
+        /* 預設前鏡頭，受測者可自行切換前/後鏡頭；選擇在本次檢測三張間保留 */
+        var facing = "user", switching = false;
         /* 即時光源把關：預覽期間持續偵測，暖光/太暗/過曝鎖定拍攝，回到白光才解鎖 */
         var lightTimer = null, lightState = "checking", lightIssue = "", badStreak = 0, goodStreak = 0, camReadyFlag = false;
         var lightWatchdog = null, sampleFailStreak = 0, frozenStreak = 0, lastVideoTime = -1, openToken = 0, btnMode = "live", watchdogRetry = 0;
@@ -3734,6 +3737,9 @@
           $("btnRetryCam").hidden = !(mode === "stuck" || mode === "fallback");
           $("btnNativeCam").hidden = !(mode === "fallback" || mode === "stuck");
           $("btnLiveAlbum").hidden = !(mode === "fallback" || mode === "stuck");
+          var sw = $("btnSwitchCam");
+          if (sw){ sw.hidden = mode === "fallback"; sw.textContent = facing === "user" ? "切換後鏡頭" : "切換前鏡頭"; }
+          panel.dataset.facing = facing;
         }
         function clearLightWatchdog(){
           if (lightWatchdog){ clearTimeout(lightWatchdog); lightWatchdog = null; }
@@ -3785,6 +3791,7 @@
           var locked = !stream || !camReadyFlag || counting || lightState !== "ok";
           $("btnCountdown").disabled = locked;
           $("btnSnapNow").disabled = locked;
+          var sw2 = $("btnSwitchCam"); if (sw2) sw2.disabled = opening || switching || counting;
         }
         function setLightState(state, issue){
           var wasCounting = counting;
@@ -3878,7 +3885,7 @@
           syncShootButtons();
         }
         function closeCam(){
-          openToken += 1; opening = false;
+          openToken += 1; opening = false; switching = false;
           cancelCountdown();
           stopLightMonitor();
           stopStream();
@@ -3914,37 +3921,33 @@
           $("eyeLabel").setAttribute("x", info.cx);
           $("chinLabel").setAttribute("x", info.cx);
         }
-        window.__openLiveCamera = function(s){
-          if (opening) return;
-          applySlot(s);
-          syncOrientation();
-          window.__photoSlot = slot;
-          errEl.textContent = "";
-          panel.hidden = false;
-          panel.scrollIntoView({ behavior:"smooth", block:"center" });
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-            showFallback("這台裝置或瀏覽器不支援即時相機預覽。");
-            return;
-          }
-          opening = true;
+        function startCamera(mode, isSwitch, prevFacing){
+          opening = true; switching = !!isSwitch;
           openToken += 1;
           var myToken = openToken;
+          cancelCountdown();
           stopLightMonitor();
+          stopStream();
+          facing = mode;
+          panel.hidden = false;
           setBtns("live");
           setLightState("checking", "");
           syncShootButtons();
-          hint.textContent = "相機開啟中，請允許使用前鏡頭…";
-          /* 權限視窗未回應也不無限卡：10 秒無結果給出路 */
+          hint.textContent = isSwitch
+            ? (mode === "environment" ? "切換後鏡頭中，請稍候…" : "切換前鏡頭中，請稍候…")
+            : "相機開啟中，請允許使用" + (mode === "environment" ? "後鏡頭" : "前鏡頭") + "…";
+          /* 前鏡頭鏡像預覽（自拍習慣），後鏡頭不鏡像，左右臉方向才正確 */
+          video.style.transform = mode === "user" ? "scaleX(-1)" : "none";
           armLightWatchdog(10000);
           navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 } },
+            video: { facingMode: isSwitch ? { exact: mode } : { ideal: mode }, width: { ideal: 720 }, height: { ideal: 960 }, aspectRatio: { ideal: 0.75 } },
             audio: false
           }).then(function(st){
             if (myToken !== openToken){
               st.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
               return;
             }
-            opening = false;
+            opening = false; switching = false;
             stream = st;
             watchdogRetry = 0;
             st.getTracks().forEach(function(t){
@@ -3956,7 +3959,6 @@
             video.srcObject = st;
             var pr = video.play();
             if (pr && pr.catch) pr.catch(function(){});
-            /* 畫面真正就緒（有影像尺寸）才啟用拍攝，避免按了沒反應 */
             function camReady(){
               if (!video.videoWidth || !stream) return;
               camReadyFlag = true;
@@ -3967,19 +3969,40 @@
             video.onloadeddata = camReady;
             video.onplaying = camReady;
             camReady();
-            /* video 未就緒也先啟動監測＋3 秒看門狗，絕不停在「正在偵測」 */
             startLightMonitor();
             if (lightState === "checking") armLightWatchdog(3000);
             setBtns("live");
+            syncShootButtons();
+            if (isSwitch) errEl.textContent = "";
           }).catch(function(err){
             if (myToken !== openToken) return;
-            opening = false;
+            opening = false; switching = false;
             clearLightWatchdog();
+            if (isSwitch && prevFacing && prevFacing !== mode){
+              /* 切換失敗：提示並自動切回原鏡頭，不卡住 */
+              errEl.textContent = "切換鏡頭失敗，正在切回" + (prevFacing === "environment" ? "後鏡頭" : "前鏡頭") + "…";
+              startCamera(prevFacing, false, null);
+              return;
+            }
             var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
             showFallback(denied
               ? "相機權限未開啟，無法使用即時預覽與倒數拍攝。請在瀏覽器設定允許相機，或改用下方備援方式。"
               : "相機開啟失敗，無法使用即時預覽與倒數拍攝，請改用下方備援方式。");
           });
+        }
+        window.__openLiveCamera = function(s){
+          if (opening || switching) return;
+          applySlot(s);
+          syncOrientation();
+          window.__photoSlot = slot;
+          errEl.textContent = "";
+          panel.hidden = false;
+          panel.scrollIntoView({ behavior:"smooth", block:"center" });
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            showFallback("這台裝置或瀏覽器不支援即時相機預覽。");
+            return;
+          }
+          startCamera(facing, false, null);
         };
         function capture(){
           if (stream && video.videoWidth){
@@ -4003,9 +4026,8 @@
           cv.width = Math.max(1, Math.round(cw * scale));
           cv.height = Math.max(1, Math.round(ch * scale));
           var ctx = cv.getContext("2d");
-          /* 預覽為鏡像，擷取同步鏡像，臉部方向與預覽一致 */
-          ctx.translate(cv.width, 0);
-          ctx.scale(-1, 1);
+          /* 前鏡頭預覽為鏡像，擷取同步鏡像；後鏡頭不鏡像，左右方向正確 */
+          if (facing === "user"){ ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
           ctx.drawImage(video, sx, sy, cw, ch, 0, 0, cv.width, cv.height);
           var doneSlot = slot;
           function deliver(blob){
@@ -4062,6 +4084,14 @@
           cancelCountdown(); capture();
         });
         $("btnCloseCam").addEventListener("click", closeCam);
+        $("btnSwitchCam").addEventListener("click", function(){
+          if (opening || switching || counting || panel.hidden) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            errEl.textContent = "這台裝置或瀏覽器不支援切換鏡頭。"; return;
+          }
+          var prev = facing;
+          startCamera(prev === "user" ? "environment" : "user", true, prev);
+        });
         $("btnRetryCam").addEventListener("click", function(){
           var s = slot;
           closeCam();
