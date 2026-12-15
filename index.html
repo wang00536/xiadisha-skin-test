@@ -743,11 +743,18 @@
       .wallcard .noimg{ width:100%; aspect-ratio:1/1; border-radius:8px; display:flex; align-items:center; justify-content:center; background:linear-gradient(140deg,#0d2a52,#16407c); color:#ecd9a8; font-weight:900; font-size:17px; }
       .wallcard .cap{ font-size:13px; font-weight:800; margin-top:7px; }
       .wallcard .cap span{ color:var(--cyan); font-family:ui-monospace,Menlo,Consolas,monospace; }
+      .wallphoto{ position:relative; display:block; border-radius:8px; overflow:hidden; }
+      .wallphoto img{ border-radius:0; }
+      .dotlayer{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+      .dotlegend{ display:flex; align-items:center; justify-content:center; gap:5px; font-size:10.5px; color:var(--muted); margin-top:4px; line-height:1.35; }
+      .dotlegend i{ width:9px; height:9px; border-radius:50%; flex:none; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+      .dotnote{ font-size:11.5px; color:var(--muted); margin:8px 2px 0; line-height:1.6; text-align:left; }
+      .detailphoto .dotlegend{ justify-content:flex-start; margin-top:6px; font-size:12px; }
       .detailgrid{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:14px; margin-top:10px; }
       @media (max-width:560px){ .detailgrid{ grid-template-columns:minmax(0,1fr); } }
       .detailphoto{ position:relative; }
       .detailphoto img{ width:100%; border-radius:11px; display:block; }
-      .detailphoto .tag{ position:absolute; left:8px; bottom:8px; background:rgba(8,26,54,.85); color:#cfeeff; font-size:12px; font-weight:700; border-radius:8px; padding:5px 9px; }
+      .detailphoto .tag{ position:absolute; left:8px; top:8px; background:rgba(8,26,54,.85); color:#cfeeff; font-size:12px; font-weight:700; border-radius:8px; padding:5px 9px; }
       .peerbar{ margin-top:10px; font-size:13px; }
       .peerbar .prow{ display:flex; align-items:center; gap:9px; margin-top:7px; }
       .peerbar .prow b{ width:64px; flex:none; }
@@ -2761,6 +2768,170 @@
           bindDimClicks(rep, $("dimgrid"));
         }
       }
+
+      /* ---------- 影像卡彩色點狀標示（像素估算，非醫療診斷） ---------- */
+      var DOT_COLORS = {
+        sensitive:"#e53935", spot:"#8d5524", tone:"#8e44ad", wrinkle:"#1e88e5",
+        pores:"#fb8c00", blackhead:"#263238", darkcircle:"#3949ab", acne:"#ec407a",
+        skintype:"#00897b", forehead:"#42a5f5", nasolabial:"#5e35b1", pigment:"#6d4c41"
+      };
+      var dotCache = { key: "", data: null };
+      function dotTarget(score) {
+        if (score >= 90) return 6;
+        return Math.max(12, Math.min(120, Math.round((100 - score) * 1.6)));
+      }
+      /* 分析一次：中心方形裁切（與卡片 object-fit:cover 對齊），240x240 像素格共用 */
+      function analyzeDotPixels(img, cb) {
+        var S = 240, cv = document.createElement("canvas");
+        cv.width = S; cv.height = S;
+        var ctx = cv.getContext("2d");
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+        var d;
+        try { d = ctx.getImageData(0, 0, S, S).data; } catch (e) { cb(null); return; }
+        function px(x, y) {
+          x = Math.max(0, Math.min(S - 1, x)); y = Math.max(0, Math.min(S - 1, y));
+          var i = (y * S + x) * 4; return [d[i], d[i + 1], d[i + 2]];
+        }
+        function lum(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+        /* 臉部中位亮度（橢圓內膚色像素） */
+        var faceLums = [];
+        for (var y0 = 0; y0 < S; y0 += 4) for (var x0 = 0; x0 < S; x0 += 4) {
+          var dx0 = (x0 / S - 0.5) / 0.36, dy0 = (y0 / S - 0.47) / 0.39;
+          if (dx0 * dx0 + dy0 * dy0 > 1) continue;
+          var c0 = px(x0, y0);
+          if (c0[0] > 70 && c0[0] >= c0[1] - 12) faceLums.push(lum(c0));
+        }
+        faceLums.sort(function (a, b) { return a - b; });
+        var medL = faceLums.length ? faceLums[Math.floor(faceLums.length / 2)] : 150;
+        var cand = {};
+        Object.keys(DOT_COLORS).forEach(function (k) { cand[k] = []; });
+        function push(id, x, y, v) { if (v > 0) cand[id].push({ x: x / S, y: y / S, v: v }); }
+        for (var y = 4; y < S - 4; y += 3) {
+          for (var x = 4; x < S - 4; x += 3) {
+            var nx = x / S, ny = y / S;
+            var dx = (nx - 0.5) / 0.36, dy = (ny - 0.47) / 0.39;
+            if (dx * dx + dy * dy > 0.92) continue; /* 只標臉部橢圓內 */
+            if (ny > 0.335 && ny < 0.455 && Math.abs(nx - 0.5) > 0.055) continue; /* 眼鏡/眼睛帶排除（鼻樑除外） */
+            var c = px(x, y), r = c[0], g = c[1], b = c[2], L = lum(c);
+            var nb = [px(x - 7, y), px(x + 7, y), px(x, y - 7), px(x, y + 7)];
+            var nbL = (lum(nb[0]) + lum(nb[1]) + lum(nb[2]) + lum(nb[3])) / 4;
+            var darkLocal = nbL - L;                 /* 比周邊暗 */
+            var grad = Math.abs(lum(px(x + 3, y)) - lum(px(x - 3, y))) +
+                       Math.abs(lum(px(x, y + 3)) - lum(px(x, y - 3))); /* 高頻紋理 */
+            var redRatio = (r - g) / Math.max(1, r + g);
+            var skinLike = r > 62 && r >= g - 14 && g >= b - 22 && L > 42 && L < 248;
+            var nbSkin = nbL > 88;
+            var cheek = ny > 0.46 && ny < 0.74 && ((nx > 0.17 && nx < 0.42) || (nx > 0.58 && nx < 0.83));
+            var foreheadZ = ny > 0.13 && ny < 0.32 && nx > 0.30 && nx < 0.70;
+            var noseZ = nx > 0.415 && nx < 0.585 && ny > 0.46 && ny < 0.69;
+            var noseWing = ny > 0.52 && ny < 0.72 && ((nx > 0.34 && nx < 0.46) || (nx > 0.54 && nx < 0.66));
+            var underEye = ny >= 0.455 && ny < 0.57 && ((nx > 0.21 && nx < 0.43) || (nx > 0.57 && nx < 0.79));
+            var nasoZ = ny > 0.58 && ny < 0.82 && ((nx > 0.33 && nx < 0.45) || (nx > 0.55 && nx < 0.67));
+            var eyeCorner = ny > 0.40 && ny < 0.52 && ((nx > 0.16 && nx < 0.26) || (nx > 0.74 && nx < 0.84));
+            if (skinLike) {
+              if (redRatio > 0.13 && (cheek || foreheadZ || (ny > 0.66 && ny < 0.86)))
+                push("sensitive", x, y, (redRatio - 0.13) * 4 + (cheek ? 0.12 : 0));
+              if (darkLocal > 9 && r > b + 6 && (cheek || foreheadZ || noseWing))
+                push("spot", x, y, darkLocal / 42 + (r - b) / 220);
+              if (darkLocal > 7 && r > b && (cheek || foreheadZ || nasoZ))
+                push("pigment", x, y, darkLocal / 46 + (r - b) / 260);
+              if (L < medL - 14 && (cheek || foreheadZ) && darkLocal > 2)
+                push("tone", x, y, (medL - L) / 90 + darkLocal / 70);
+              if (redRatio > 0.17 && r > 118 && (cheek || foreheadZ || noseZ || (ny > 0.68 && ny < 0.88)))
+                push("acne", x, y, (redRatio - 0.17) * 4.5 + (r - 118) / 160 + Math.max(0, darkLocal) / 60);
+              if (underEye && L < medL - 8)
+                push("darkcircle", x, y, (medL - L) / 70 + Math.max(0, b - r * 0.72) / 90 + Math.max(0, darkLocal) / 60);
+              if ((foreheadZ || eyeCorner || nasoZ) && grad > 26)
+                push("wrinkle", x, y, grad / 95 + Math.max(0, darkLocal) / 55);
+              if (foreheadZ && grad > 24)
+                push("forehead", x, y, grad / 90 + Math.max(0, darkLocal) / 55);
+              if (nasoZ && (grad > 22 || darkLocal > 10))
+                push("nasolabial", x, y, grad / 100 + Math.max(0, darkLocal) / 45);
+              if ((noseWing || cheek) && darkLocal > 11 && grad > 18)
+                push("pores", x, y, darkLocal / 40 + grad / 130);
+              var oily = L > medL + 26 && (Math.max(r, g, b) - Math.min(r, g, b)) < 52;
+              if ((foreheadZ || noseZ || cheek) && (grad > 30 || oily))
+                push("skintype", x, y, grad / 110 + (oily ? 0.35 : 0));
+            }
+            /* 深色小點（黑頭/毛孔）：本身暗、周邊是膚色才算，排除頭髮與眼鏡框 */
+            if (nbSkin && darkLocal > 20 && L < nbL * 0.72) {
+              if (noseZ) push("blackhead", x, y, darkLocal / 38);
+              if (noseWing || (cheek && nx > 0.24 && nx < 0.76)) push("pores", x, y, darkLocal / 44 + 0.15);
+            }
+          }
+        }
+        Object.keys(cand).forEach(function (k) {
+          cand[k].sort(function (a, b2) { return b2.v - a.v; });
+          cand[k] = cand[k].slice(0, 900);
+        });
+        cb({ cand: cand, imgW: img.naturalWidth, imgH: img.naturalHeight, cropX: sx, cropY: sy, cropSide: side });
+      }
+      function selectDots(list, score) {
+        var target = dotTarget(score), out = [], minDist = score >= 90 ? 0.09 : score < 45 ? 0.021 : score < 65 ? 0.027 : 0.034;
+        for (var i = 0; i < list.length && out.length < target; i++) {
+          var p = list[i], ok = true;
+          for (var j = 0; j < out.length; j++) {
+            var ddx = p.x - out[j].x, ddy = p.y - out[j].y;
+            if (ddx * ddx + ddy * ddy < minDist * minDist) { ok = false; break; }
+          }
+          if (ok) out.push(p);
+        }
+        return out;
+      }
+      function paintDotCanvases(rep) {
+        if (!rep || !rep.photo) return;
+        var key = rep.photo.length + ":" + rep.photo.slice(-48);
+        function paint(data) {
+          if (!data) return;
+          Array.prototype.forEach.call(document.querySelectorAll("canvas[data-dotdim]"), function (cv) {
+            var id = cv.getAttribute("data-dotdim");
+            var score = rep.scores[id] != null ? rep.scores[id] : 80;
+            var dots = selectDots(data.cand[id] || [], score);
+            var w = cv.clientWidth || 300, h = cv.clientHeight || w;
+            var dpr = Math.min(2, window.devicePixelRatio || 1);
+            cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+            var ctx = cv.getContext("2d");
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            var full = cv.getAttribute("data-dotfull") === "1";
+            var rad = Math.max(2.6 * dpr, Math.min(5.2 * dpr, w * dpr * 0.016));
+            dots.forEach(function (p) {
+              var fx = p.x, fy = p.y;
+              if (full) { /* 詳情照為原圖比例：方形裁切座標換算回全圖 */
+                fx = (data.cropX + p.x * data.cropSide) / data.imgW;
+                fy = (data.cropY + p.y * data.cropSide) / data.imgH;
+              }
+              var cxp = fx * cv.width, cyp = fy * cv.height;
+              ctx.beginPath(); ctx.arc(cxp, cyp, rad, 0, Math.PI * 2);
+              ctx.globalAlpha = 0.82; ctx.fillStyle = DOT_COLORS[id] || "#e53935"; ctx.fill();
+              ctx.globalAlpha = 0.95; ctx.lineWidth = Math.max(1, dpr * 0.9);
+              ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.globalAlpha = 1;
+            });
+            var card = cv.closest ? cv.closest("[data-dotcard]") : null;
+            var legend = card ? card.querySelector(".dotlegend .dotcount") : null;
+            if (legend) {
+              legend.textContent = dots.length === 0 ? "未見明顯問題・AI 估算"
+                : (score >= 90 ? "未見明顯問題・AI 估算" : "標示 " + dots.length + " 處・AI 估算");
+            }
+          });
+        }
+        if (dotCache.key === key && dotCache.data) { requestAnimationFrame(function () { paint(dotCache.data); }); return; }
+        var img = new Image();
+        img.onload = function () {
+          analyzeDotPixels(img, function (data) {
+            dotCache = { key: key, data: data };
+            requestAnimationFrame(function () { paint(data); });
+          });
+        };
+        img.src = rep.photo;
+      }
+      function dotLegendHtml(id, score) {
+        return '<span class="dotlegend"><i style="background:' + DOT_COLORS[id] + '"></i>' +
+          ALLMAP[id].name + '・<span class="dotcount">' +
+          (score >= 90 ? "未見明顯問題・AI 估算" : "標示位置為 AI 估算") + "</span></span>";
+      }
+
       function renderReport(rep, recos) {
         if (!rep.birthYear) {
           rep.birthYear = $("fBirthYear").value || "";
@@ -2799,14 +2970,18 @@
             " 分</b>・" + d.levels[levelIdx(s)] + "<br />" + carePlan(id).daily + '</span><span class="go">詳情 &gt;</span></button>';
         }).join("");
         bindDimClicks(rep, $("topFocus"));
-        $("cardWall").innerHTML = "<h3>儀器八項影像卡（原圖示意，非光譜影像）</h3>" +
+        $("cardWall").innerHTML = "<h3>儀器八項影像卡（彩色點標示問題位置・AI 估算，非光譜影像）</h3>" +
           '<div class="wallgrid">' + DEVICE_IDS.map(function (id) {
-            return '<button class="wallcard" data-dim="' + id + '">' +
-              (rep.photo ? '<img src="' + rep.photo + '" alt="' + ALLMAP[id].name + ' 檢測照片示意" />'
+            return '<button class="wallcard" data-dim="' + id + '" data-dotcard="1">' +
+              (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + ALLMAP[id].name + ' 檢測照片示意" />' +
+                           '<canvas class="dotlayer" data-dotdim="' + id + '"></canvas></span>'
                          : '<span class="noimg">' + ALLMAP[id].name + "</span>") +
-              '<div class="cap">' + ALLMAP[id].name + " <span>" + rep.scores[id] + "</span> 分</div></button>";
-          }).join("") + "</div>";
+              '<div class="cap">' + ALLMAP[id].name + " <span>" + rep.scores[id] + "</span> 分</div>" +
+              (rep.photo ? dotLegendHtml(id, rep.scores[id]) : "") + "</button>";
+          }).join("") + "</div>" +
+          (rep.photo ? '<p class="dotnote">每張卡的彩色點依該項問題的照片像素位置估算標示（分數越低標示越多），只標臉部範圍；點位為 AI 估算、非醫療診斷，準確度未經真人驗證。點卡片可看該項詳情，原八項（膚質／額頭細紋／法令紋／色斑等）詳情照同樣有對應色點。</p>' : "");
         bindDimClicks(rep, $("cardWall"));
+        paintDotCanvases(rep);
         ["trackSummary", "trackDevice", "trackExisting"].forEach(function (tid) {
           var el = $(tid);
           if (!el.dataset.bound) {
@@ -2871,8 +3046,10 @@
         $("dimdetail").innerHTML =
           "<h3>" + d.name + "・" + s + " 分（" + d.levels[levelIdx(s)] + "）" +
           (d.track === "device" ? "・AI 估算" : "") + "</h3>" +
-          '<div class="detailgrid"><div class="detailphoto">' +
-          (rep.photo ? '<img src="' + rep.photo + '" alt="' + d.name + ' 檢測照片" /><span class="tag">原圖・AI 標記示意，非光譜影像</span>'
+          '<div class="detailgrid"><div class="detailphoto" data-dotcard="1">' +
+          (rep.photo ? '<span class="wallphoto"><img src="' + rep.photo + '" alt="' + d.name + ' 檢測照片" />' +
+                       '<canvas class="dotlayer" data-dotdim="' + dimId + '" data-dotfull="1"></canvas></span>' +
+                       '<span class="tag">彩色點為問題位置 AI 估算，非光譜影像</span>' + dotLegendHtml(dimId, s)
                      : '<div class="noimg" style="aspect-ratio:1/1;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#0d2a52,#16407c);color:#ecd9a8;font-weight:900;">' + d.name + "</div>") +
           "</div><div>" +
           '<div class="peerbar"><b>' + d.name + '得分與同齡對照</b>' +
@@ -2911,6 +3088,7 @@
           $("recoProdTab").setAttribute("aria-selected", "true");
           $("recoProjTab").setAttribute("aria-selected", "false");
         });
+        paintDotCanvases(rep);
         $("dimdetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
 
